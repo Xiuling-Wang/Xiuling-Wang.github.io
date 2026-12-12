@@ -24,6 +24,15 @@ export const selectedWork = [
   {
     id: "rhizosphere",
     title: { zh: "新疆野生阿魏的根际真菌", en: "Rhizosphere fungi of wild Ferula species" },
+    illustration: {
+      src: "/ferula.webp",
+      alt: {
+        zh: "野生阿魏及其根际土壤的局部放大，菌丝分布在根旁土粒之间。",
+        en: "Wild Ferula and an enlarged view of fungal hyphae among soil particles next to a root.",
+      },
+      soil: { zh: "根际土壤", en: "Rhizosphere soil" },
+      depths: "3 · 20 · 40 cm",
+    },
     summary: {
       zh: "在新疆北部，四种阿魏及其各自原生样地的差异解释了根际真菌群落组成变异的 36.9%，同一植株下的土层差异解释了 6.1%。",
       en: "Across four wild Ferula species in northern Xinjiang, species–site combinations explained 36.9% of the variation in rhizosphere fungal community composition. Soil depth within individual plants explained 6.1%.",
@@ -39,6 +48,15 @@ export const selectedWork = [
   {
     id: "soil-dna-fractions",
     title: { zh: "金银花田不同土层的微生物群落", en: "Soil DNA fractions in a Lonicera japonica field" },
+    illustration: {
+      src: "/honeysuckle.webp",
+      alt: {
+        zh: "金银花田的非根际土壤，局部放大显示土粒之间的细菌和真菌菌丝。",
+        en: "Bulk soil in a Japanese honeysuckle field, with bacteria and fungal hyphae shown in close-up.",
+      },
+      soil: { zh: "非根际土壤", en: "Bulk soil" },
+      depths: "0–3 · 5–7 · 12–15 cm",
+    },
     summary: {
       zh: "在三个土层中，直接提取的总 DNA 与胞内 DNA 富集组分所反映的细菌群落组成均有明显差异。相比之下，两种组分间的真菌群落差异较小，真菌多样性的差异主要见于表层。",
       en: "Bacterial community profiles differed between directly extracted total DNA and an intracellular-DNA-enriched fraction at all three depths. Fungal profiles differed less, with differences in fungal diversity concentrated in topsoil.",
@@ -55,6 +73,14 @@ export const selectedWork = [
   {
     id: "metagenomics",
     title: { zh: "智利土壤微生物的资源利用潜力", en: "Microbial resource-use potential in Chilean soils" },
+    illustration: {
+      src: "/chile-metagenomics.webp",
+      alt: {
+        zh: "林地土粒、放大的微生物细胞和相邻基因示意图。",
+        en: "Forest soil, a magnified microbial cell and a schematic gene neighbourhood.",
+      },
+      legend: { zh: ["目标基因", "相邻基因"], en: ["Gene of interest", "Neighbouring genes"] },
+    },
     summary: {
       zh: "沿智利海岸山脉的气候梯度，微生物的资源利用潜力如何随地点和土层变化？我比较了不同土样的功能基因组成，并分析了部分基因在基因组中的邻近区域。",
       en: "How does the genetic potential for microbial resource use vary across sites and soil depths along the Chilean Coastal Cordillera? I compared functional gene profiles and examined the genomic context of selected genes.",

@@ -67,6 +67,30 @@ for (const [locale, page, cv] of [["zh", "index.html", "ZH"], ["en", "en/index.h
       : /iDNA.*More variable.*eDNA.*Less variable/s);
   });
 
+  test(`${locale}: research illustrations match their project, sampling depths and language`, async () => {
+    const html = await readFile(new URL(`../docs/${page}`, import.meta.url), "utf8");
+    const zh = locale === "zh";
+    const cards = [
+      ["rhizosphere", "ferula.webp", zh ? "根际土壤" : "Rhizosphere soil", "3 · 20 · 40 cm"],
+      ["soil-dna-fractions", "honeysuckle.webp", zh ? "非根际土壤" : "Bulk soil", "0–3 · 5–7 · 12–15 cm"],
+      ["metagenomics", "chile-metagenomics.webp", zh ? "目标基因" : "Gene of interest", zh ? "相邻基因" : "Neighbouring genes"],
+    ];
+    for (const [id, file, label, detail] of cards) {
+      const card = html.match(new RegExp(`<article\\b[^>]*\\sid="${id}"[^>]*>.*?</article>`, "s"))?.[0];
+      const figures = card?.match(/<figure\b[^>]*>.*?<\/figure>/gs) ?? [];
+      assert.equal(figures.length, 1, id);
+      const img = figures[0].match(/<img\b[^>]*>/)?.[0] ?? "";
+      for (const attr of [`src="/${file}"`, 'loading="lazy"', 'width="1536"', 'height="1024"']) {
+        assert.ok(img.includes(attr), `${id}: ${attr}`);
+      }
+      assert.match(img, zh ? /alt="[^"]*\p{Script=Han}/u : /alt="[A-Za-z][^"]+"/, id);
+      const caption = figures[0].match(/<figcaption\b[^>]*>(.*?)<\/figcaption>/s)?.[1] ?? "";
+      assert.equal(caption.replace(/<[^>]*>|\s/g, ""), (label + detail).replace(/\s/g, ""), id);
+      const asset = await readFile(new URL(`../docs/${file}`, import.meta.url));
+      assert.equal(asset.toString("ascii", 8, 12), "WEBP", file);
+    }
+  });
+
   test(`${locale}: DNA pools stay distinct and link to the right research`, async () => {
     const html = await readFile(new URL(`../docs/${page}`, import.meta.url), "utf8");
     const diagram = html.match(/<figure class="dna-method" id="dna-pools">[\s\S]*?<\/figure>/)?.[0];

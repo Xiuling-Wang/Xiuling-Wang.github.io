@@ -177,16 +177,36 @@ body:has(.section:target, .section :target) .language-switch .language-home { di
 .section-heading > p { justify-self: end; max-width: 460px; margin: 0 0 6px; color: var(--muted); font-size: var(--fs-sm); line-height: 1.85; }
 
 .profile { background: var(--paper); }
-.profile-grid { margin-top: 58px; display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(48px, 6.5vw, 96px); align-items: start; }
+.profile-grid { margin-top: 58px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(48px, 6.5vw, 96px); align-items: start; }
 .profile-copy p { max-width: 62ch; margin: 0 0 22px; color: var(--body); font-size: var(--fs-body); line-height: 1.98; text-wrap: pretty; }
 .text-link { min-height: 44px; margin-top: 16px; padding: 11px 18px; display: inline-flex; align-items: center; gap: 10px; border-radius: var(--r-pill); background: var(--sage); border: 1px solid var(--sage-2); font-family: var(--sans); font-size: 12.5px; font-weight: 600; transition: transform .2s ease, box-shadow .2s ease; }
 .text-link:hover, .text-link:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
-.fact-list { display: grid; gap: 10px; }
-.fact-list article { min-height: 96px; padding: 20px 24px; display: grid; grid-template-columns: 116px 1fr; gap: 20px; align-items: center; border-radius: var(--r-md); background: var(--paper-2); border: 1px solid var(--hairline); border-left: 3px solid var(--blue); transition: transform .24s ease, box-shadow .24s ease; }
+.fact-list { container: facts / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.fact-list article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .375rem;
+  align-items: center;
+  padding: 18px 20px;
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--blue);
+  border-radius: var(--r-md);
+  background: var(--paper-2);
+}
 .fact-list article:nth-child(2) { border-left-color: var(--terra-2); }
 .fact-list article:nth-child(3) { border-left-color: var(--sage-2); }
-.fact-list span { color: var(--muted); font-size: var(--fs-label); font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
-.fact-list strong { font-size: var(--fs-sm); font-weight: 600; line-height: 1.6; }
+.fact-list span { color: var(--muted); font-size: var(--fs-label); font-weight: 600; line-height: 1.45; overflow-wrap: break-word; }
+.fact-list strong { font-size: var(--fs-sm); font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; text-wrap: pretty; }
+/* The cards get narrower when About changes from one column to two. */
+@container facts (min-width: 28rem) {
+  .fact-list article {
+    grid-template-columns: minmax(min-content, 7rem) minmax(0, 1fr);
+    column-gap: 1.25rem;
+    min-height: 96px;
+    padding: 20px 24px;
+  }
+  .locale-zh .fact-list article { grid-template-columns: minmax(min-content, 5rem) minmax(0, 1fr); }
+}
 
 .locale-zh .research-list h3 { letter-spacing: 0; }
 
@@ -487,7 +507,6 @@ footer a { min-height: 44px; justify-self: end; display: inline-flex; align-item
   .locale-en .section-title h2 { font-size: clamp(29px, 8.6vw, 36px); line-height: 1.14; overflow-wrap: anywhere; }
   .profile-grid { margin-top: 42px; }
   .profile-copy p { font-size: 16px; }
-  .fact-list article { min-height: 0; padding: 18px 20px; grid-template-columns: 1fr; gap: 8px; }
   .earthshape-card { margin-top: 40px; }
   .earthshape-copy { padding: 30px 23px; }
   .publication-details strong { width: 100%; padding: 0; background: none; }
@@ -516,11 +535,97 @@ footer a { min-height: 44px; justify-self: end; display: inline-flex; align-item
 .skill-card:hover { transform: none; box-shadow: none; }
 .earthshape-card { margin-top: 32px; }
 .work-list { margin-top: 24px; }
-.work-row { display: grid; grid-template-columns: 32px minmax(0, 1.1fr) minmax(0, .9fr); gap: 28px; padding: 30px 0; border-bottom: 1px solid var(--line); }
-.work-number { padding-top: 6px; color: var(--blue); font-size: 14px; }
-.work-row h3 { margin: 0 0 12px; font-size: 24px; line-height: 1.4; }
-.work-row p { max-width: 80ch; color: var(--body); font-size: 16px; line-height: 1.75; }
-.work-row .work-methods, .work-row .work-outcome { color: var(--blue-deep); font-size: 14px; }
+.work-row {
+  --surface: #edf1e5;
+  --accent: #416047;
+  --legend: #1e3b33;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "summary" "plate" "contribution";
+  align-items: center;
+  column-gap: clamp(26px, 3vw, 52px);
+  margin-top: 28px;
+  padding: clamp(24px, 3.2vw, 44px);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg);
+}
+#rhizosphere { --surface: #f8ebd6; --accent: #7b4e1c; --legend: #50412b; }
+#soil-dna-fractions { --surface: #e5eeee; --accent: #315e62; --legend: #203e42; }
+.work-summary { grid-area: summary; }
+.work-contribution { grid-area: contribution; }
+.work-number {
+  display: block;
+  margin-bottom: 14px;
+  font-size: .9375rem;
+  line-height: 1.45;
+  font-weight: 650;
+  letter-spacing: .09em;
+  color: var(--accent);
+}
+.work-row h3 { margin: 0 0 12px; font-size: clamp(1.65rem, 2.32vw, 2rem); font-weight: 600; text-wrap: balance; line-height: 1.28; letter-spacing: -.01em; }
+.work-row p { margin: 0 0 12px; color: var(--body); font-size: 1.125rem; line-height: 1.72; text-wrap: pretty; max-width: 65ch; }
+.work-row .work-outcome { color: var(--blue-deep); font-size: 1rem; margin: 16px 0 0; }
+.work-row figure {
+  grid-area: plate;
+  width: min(100%, 580px);
+  margin: 10px auto 22px;
+  border-radius: 19px;
+  overflow: hidden;
+  background: var(--legend);
+  box-shadow: 0 12px 30px -20px #233e3355;
+}
+.work-row figure img { width: 100%; height: auto; display: block; }
+.work-row figcaption {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55em 1.6em;
+  color: var(--paper);
+  padding: 16px 14px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.work-row .sample-depths { gap: .25em .95em; text-align: center; }
+.sample-depths strong { font-weight: 550; }
+.sample-depths span { display: inline-flex; align-items: center; gap: .5em; color: #fff4d6; font-variant-numeric: tabular-nums; }
+.sample-depths svg { width: 1.125em; height: 1.125em; flex: none; }
+.gene-legend span { display: flex; align-items: center; gap: .55em; }
+.gene-legend span::before {
+  content: "";
+  width: 1.8em;
+  height: .8em;
+  background: #ffbd52;
+  clip-path: polygon(0 15%, 70% 15%, 70% 0, 100% 50%, 70% 100%, 70% 85%, 0 85%);
+}
+.gene-legend span + span::before { background: #a6c4a4; }
+@media (min-width: 1024px) {
+  .work-row {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-areas: "summary plate" "contribution plate";
+  }
+  #soil-dna-fractions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-areas: "plate summary" "plate contribution";
+  }
+  .work-summary { align-self: end; }
+  .work-contribution { align-self: start; padding-top: 6px; }
+  .work-row figure { width: 100%; margin: 0; }
+}
+@media (max-width: 560px) {
+  .work-row { padding: 22px 17px; border-radius: var(--r-md); }
+  .work-row figure { border-radius: var(--r-sm); }
+  .work-row h3 { font-size: 1.4rem; }
+  .work-row figcaption { font-size: .9375rem; padding: 12px; column-gap: 1em; }
+  .locale-en .work-row .gene-legend { display: grid; justify-content: start; padding-inline: 20px; }
+  .work-number { font-size: .86rem; letter-spacing: .05em; }
+}
+@media (max-width: 459px) {
+  .work-row .sample-depths { flex-direction: column; padding-block: 10px; }
+  .work-row .resource-links { column-gap: 1em; }
+  .work-number { letter-spacing: .025em; }
+}
 .publication-card { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 16px; padding: 24px 0; border-bottom: 1px solid var(--line); }
 .publication-card h3 { font-family: var(--sans); font-size: 18px; line-height: 1.5; }
 .publication-card h3 a { display: block; padding: 4px 0; }
@@ -545,7 +650,6 @@ footer a { min-height: 44px; justify-self: end; display: inline-flex; align-item
   .button { padding-inline: 16px; }
   .job-intent { margin-top: 16px; }
   .capability-strip { padding: 22px 20px; gap: 18px 12px; }
-  .work-row { grid-template-columns: 24px minmax(0, 1fr); gap: 12px; }
   .publication-card { grid-template-columns: 24px minmax(0, 1fr); gap: 10px; }
 }
 
@@ -591,12 +695,7 @@ footer a { min-height: 44px; justify-self: end; display: inline-flex; align-item
 .job-intent { font-size: 1.125rem; line-height: 1.8; max-width: 34em; }
 .capability-strip { font-size: 1rem; padding-block: 26px; }
 .profile-copy p { line-height: 1.85; }
-.fact-list article { grid-template-columns: 108px minmax(0, 1fr); padding: 24px; }
-.fact-list span, .timeline-label, .publication-topline { letter-spacing: .025em; }
-.work-row { padding-block: 36px; }
-.work-row h3 { font-size: 1.625rem; }
-.work-row p { margin: 0 0 16px; font-size: 1.1875rem; line-height: 1.8; max-width: 65ch; }
-.work-row .work-methods, .work-row .work-outcome { font-size: 1rem; }
+.timeline-label, .publication-topline { letter-spacing: .025em; }
 .publication-card { padding-block: 26px; }
 .publication-card h3 { font-size: clamp(1.25rem, 1.6vw, 1.375rem); line-height: 1.55; max-width: 65ch; font-weight: 550; }
 .publication-authors { font-size: 1rem; line-height: 1.8; max-width: 85ch; }
@@ -612,15 +711,12 @@ footer a { min-height: 44px; justify-self: end; display: inline-flex; align-item
 footer { font-size: .875rem; }
 @media (max-width: 1199px) {
   .site-header { row-gap: 4px; }
-  .fact-list article { grid-template-columns: 1fr; gap: 8px; }
   .skill-card { padding: 24px; }
   .site-header nav { font-size: 1.125rem; gap: 20px; }
 }
 @media (max-width: 1023px) {
   :root { --sp-section: 64px; --gutter: 32px; }
   .hero-copy { padding: 40px var(--gutter); }
-  .work-row { grid-template-columns: 24px minmax(0, 1fr); gap: 12px; }
-  .work-contribution { grid-column: 2; }
 }
 @media (max-width: 767px) {
   .skills-grid { grid-template-columns: 1fr; }
@@ -645,10 +741,8 @@ footer { font-size: .875rem; }
   .profile-copy p { font-size: var(--fs-body); }
   .button { padding-inline: 20px; }
   .capability-strip { font-size: .9375rem; }
-  .fact-list article { grid-template-columns: 1fr; }
   .skill-card { padding: 24px; }
-  .work-row h3, .skill-card h3 { font-size: 1.375rem; }
-  .work-row p { font-size: 1.125rem; }
+  .skill-card h3 { font-size: 1.375rem; }
   .publication-authors { font-size: .9375rem; }
   .publication-card { row-gap: 0; }
   .publication-main { display: contents; }

@@ -203,6 +203,32 @@ function ProjectTitle({ id, title }: { id: string; title: string }) {
   return <h3><a className="project-link" href={`#${id}`}>{renderScientificText(title)} <Link2 aria-hidden="true" size={19} /></a></h3>;
 }
 
+function ResearchIllustration({ illustration, locale }: {
+  illustration: (typeof selectedWork)[number]["illustration"];
+  locale: Locale;
+}) {
+  return (
+    <figure>
+      <img src={illustration.src} width={1536} height={1024} loading="lazy" decoding="async" alt={illustration.alt[locale]} />
+      {"depths" in illustration ? (
+        <figcaption className="sample-depths">
+          <strong>{illustration.soil[locale]}</strong>
+          <span>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 2v16m0-16h5M3 10h5M3 18h5M14 3v14m-3-3 3 3 3-3" />
+            </svg>
+            {illustration.depths}
+          </span>
+        </figcaption>
+      ) : (
+        <figcaption className="gene-legend">
+          {illustration.legend[locale].map(label => <span key={label}>{label}</span>)}
+        </figcaption>
+      )}
+    </figure>
+  );
+}
+
 function ChileSoilProfile({ locale }: { locale: Locale }) {
   const zh = locale === "zh";
   return (
@@ -429,12 +455,12 @@ export default function AcademicHome({ locale }: { locale: Locale }) {
         <SoilDnaWorkflow locale={locale} />
         <div className="work-list">
           {selectedWork.map((work, index) => <article className="work-row" id={work.id} key={work.id}>
-            <span className="work-number">{String(index + 2).padStart(2, "0")}</span>
             <div className="work-summary">
+              <span className="work-number">{String(index + 2).padStart(2, "0")} · {work.methods[locale]}</span>
               <ProjectTitle id={work.id} title={work.title[locale]} />
               <p>{renderScientificText(work.summary[locale])}</p>
-              <p className="work-methods">{work.methods[locale]}</p>
             </div>
+            <ResearchIllustration illustration={work.illustration} locale={locale} />
             <div className="work-contribution">
               <p><strong>{isZh ? "我的贡献：" : "My contribution: "}</strong>{renderScientificText(work.contribution[locale])}</p>
               {work.id === "metagenomics" && metagenomicPaper && <p className="work-outcome">
