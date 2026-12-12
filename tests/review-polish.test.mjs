@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import QRCode from "qrcode";
+import siteMeta from "../content/site-meta.json" with { type: "json" };
+
+for (const [locale, page, cv] of [["zh", "index.html", "ZH"], ["en", "en/index.html", "EN"]]) {
+  test(`${locale}: first screen exposes CV and contact without client JavaScript`, async () => {
+    const html = await readFile(new URL(`../docs/${page}`, import.meta.url), "utf8");
+    const hero = html.match(/<section class="hero".*?<\/section>/s)?.[0];
+    assert.ok(hero);
+    assert.ok(hero.includes(`href="/cv/Xiuling_Wang_CV_${cv}_${siteMeta.cvVersion}.pdf"`));
+    assert.match(hero, /href="mailto:wang\.xiuling@outlook\.com"/);
+    assert.match(hero, /class="hero-work-link" href="#project"/);
+    assert.doesNotMatch(html, /<script\b/i);
+    assert.match(html, /class="qr-toolbar"/);
+    assert.match(html, /class="qr-modal"[^>]*popover="auto"/);
+    assert.doesNotMatch(html, /qr-popover-backdrop|aria-modal="true"/);
+    const education = html.match(/<section class="background section".*?<\/section>/s)?.[0];
+    assert.ok(education);
+    assert.match(education, locale === "zh" ? /<h3>地理科学理学学士<\/h3>/ : /<h3>BSc in Geographical Sciences<\/h3>/);
+    assert.doesNotMatch(education, /地理学学士|BSc in Geography/);
+  });
+
+  test(`${locale}: localized QR and featured project links survive export`, async () => {
+    const html = await readFile(new URL(`../docs/${page}`, import.meta.url), "utf8");
+    const zh = locale === "zh";
+    const qr = zh ? "site-qr.svg" : "site-qr-en.svg";
+    const url = new URL(zh ? "/" : "/en/", siteMeta.siteUrl).href;
+    const modal = html.match(/<div class="qr-modal"[^>]*>[\s\S]*?(?=<main\b)/)?.[0];
+    assert.ok(modal?.includes(`class="qr-direct-link" href="${url}"`));
+    assert.ok(modal?.includes(`src="/${qr}"`));
+    assert.ok(html.includes(`class="qr-link qr-fallback-trigger" href="/${qr}"`));
+    const expectedQr = await QRCode.toString(url, {
+      type: "svg", margin: 1, width: 256, errorCorrectionLevel: "M",
+      color: { dark: "#1f2923", light: "#fffdf8" },
+    });
+    const actualQr = await readFile(new URL(`../docs/${qr}`, import.meta.url), "utf8");
+    assert.equal(actualQr.slice(actualQr.indexOf("<svg ")), expectedQr);
+    if (zh) assert.doesNotMatch(html, /class="nav-short"/);
+    const projects = html.match(/<section class="selected-project section"[^>]*>[\s\S]*?<\/section>/)?.[0];
+    assert.ok(projects);
+    assert.match(projects, /01 · EARTHSHAPE BIOSOILS · DFG/);
+    assert.match(projects, /href="https:\/\/doi\.org\/10\.1016\/j\.scitotenv\.2024\.173846"/);
+    assert.match(projects, /href="https:\/\/link\.springer\.com\/article\/10\.1186\/s12866-026-05436-3"/);
+    assert.doesNotMatch(projects, /实验室采用|adopted by the GFZ laboratory/i);
+    assert.match(projects, zh ? /低生物量土样小幅调整了既有 DNA 提取流程/ : /Small adjustments to an existing extraction protocol/);
+    assert.match(projects, zh ? /个人参与：2019 年 10 月至 2024 年 12 月/ : /My involvement: October 2019–December 2024/);
+    assert.doesNotMatch(html, /2018[–-]2025|项目周期|Project period|核心能力|Core Expertise/);
+    assert.match(projects, /36\.9%.*6\.1%/s);
+    assert.match(projects, zh ? /提出研究构想，指导研究实施/ : /conceived and supervised the study/);
+    assert.match(projects, zh ? /Environmental Microbiome · 已投稿/ : /Environmental Microbiome · Submitted/);
+    if (!zh) assert.match(projects, /<em>Ferula<\/em> species/);
+  });
+
+  test(`${locale}: open resources, project permalinks and translated fragments`, async () => {
+    const html = await readFile(new URL(`../docs/${page}`, import.meta.url), "utf8");
+    const other = locale === "zh" ? "/en/" : "/";
+    const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), m => m[1]);
+    assert.equal(new Set(ids).size, ids.length);
+    const sections = Array.from(html.matchAll(/<section [^>]*id="([^"]+)"/g), m => m[1]);
+    assert.deepEqual(sections, ["top", "profile", "project", "publications", "open-science", "background", "skills", "contact"]);
+    for (const id of [...sections.slice(1), "earthshape", "rhizosphere", "soil-dna-fractions", "metagenomics", "archaea", "ongoing-work"]) {
+      assert.ok(ids.includes(id) && html.includes(`href="${other}#${id}"`), id);
+    }
+    for (const [, fragment] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(fragment), fragment);
+    const resources = html.match(/<section class="open-science section".*?<\/section>/s)?.[0];
+    assert.ok(resources);
+    for (const name of ["bacteria", "archaea", "metagenomics"]) {
+      assert.ok(resources.includes(`https://github.com/Xiuling-Wang/chile-soil-${name}"`));
+    }
+    assert.equal((resources.match(/ena\/browser\/view\/PRJEB73502"/g) ?? []).length, 2);
+    assert.match(resources, /ena\/browser\/view\/PRJEB123235"/);
+    assert.match(resources, /doi\.org\/10\.5281\/zenodo\.23192642"/);
+    assert.match(html, /bioproject\/PRJNA1404232\//);
+  });
+}

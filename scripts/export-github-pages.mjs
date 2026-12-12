@@ -1,4 +1,5 @@
-import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import siteMeta from "../content/site-meta.json" with { type: "json" };
 
 const outputRoot = new URL("../docs/", import.meta.url);
 const clientRoot = new URL("../dist/client/", import.meta.url);
@@ -9,7 +10,7 @@ const { default: worker } = await import(workerUrl.href);
 
 async function render(pathname) {
   const response = await worker.fetch(
-    new Request(`https://xiuling-wang.pages.dev${pathname}`, {
+    new Request(new URL(pathname, siteMeta.siteUrl), {
       headers: { accept: "text/html" },
     }),
     { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
@@ -58,5 +59,8 @@ await mkdir(new URL("en/", outputRoot), { recursive: true });
 await writeFile(new URL("en/index.html", outputRoot), englishHtml);
 await writeFile(new URL("404.html", outputRoot), notFoundHtml);
 await writeFile(new URL(".nojekyll", outputRoot), "");
+const sitemapUrl = new URL("sitemap.xml", outputRoot);
+const sitemap = await readFile(sitemapUrl, "utf8");
+await writeFile(sitemapUrl, sitemap.replace(/(<loc>[^<]+<\/loc>)/g, `$1\n    <lastmod>${siteMeta.updatedDate}</lastmod>`));
 
 console.log("GitHub Pages export created in docs/ for / and /en/.");

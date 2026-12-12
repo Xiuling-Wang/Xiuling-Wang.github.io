@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
+import siteMeta from "../content/site-meta.json" with { type: "json" };
 
 test("GitHub Pages export is framework-free static HTML", async () => {
   const [zh, en, notFound, robots, sitemap, assets] = await Promise.all([
@@ -36,6 +37,7 @@ test("GitHub Pages export is framework-free static HTML", async () => {
   assert.match(robots, /User-agent: \*/);
   assert.match(robots, /Sitemap: https:\/\/xiuling-wang\.pages\.dev\/sitemap\.xml/);
   assert.match(sitemap, /<loc>https:\/\/xiuling-wang\.pages\.dev\/en\/<\/loc>/);
-  assert.match(sitemap, /<lastmod>2026-09-06<\/lastmod>/);
+  assert.deepEqual(Array.from(sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g), (m) => m[1]),
+    [siteMeta.updatedDate, siteMeta.updatedDate]);
   assert.equal(assets.some((name) => /\.(?:m?js|map)$/.test(name)), false);
 });

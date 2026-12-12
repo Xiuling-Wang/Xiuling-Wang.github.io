@@ -1,129 +1,36 @@
-# Xiuling Wang academic website — maintenance notes
+# Academic site maintenance
 
-This folder keeps the public content and update rules needed to maintain or migrate the website. Website code is stored in `app/`, deployable assets in `public/`, and editable source assets in `assets/source/`.
+## Scope
 
-## Current override — 8 September 2026
+- The academic website is bilingual: [中文](https://xiuling-wang.pages.dev/) and [English](https://xiuling-wang.pages.dev/en/).
+- `app/` is the page source. `content/publications.json` is the shared publication record for both languages and CVs. Maintain author order, DOI and publication status from verified records.
+- `content/site-meta.json` sets the canonical site URL, page update date and current dated CV filenames. The export adds the two sitemap update dates from that file.
+- Keep doctoral enrollment, dissertation progress and degree status distinct. List the degree as sought until awarded. The academic site welcomes collaboration and exchange without a specific job requirement.
+- The EarthShape dates describe personal participation only (October 2019–December 2024). Keep published findings separate from ongoing manuscripts. Public research links are maintained in `content/selected-work.ts`.
+- The English CV has no portrait; the Chinese CV retains its portrait. Keep dated downloads and the undated compatibility links functional.
 
-The archaeal manuscript was submitted to Applied Soil Ecology on 7 September 2026. Display `已投稿` / `SUBMITTED`; do not infer peer-review status. The metagenomic manuscript targets Geoderma and remains `准备投稿` / `IN PREPARATION`, using the title from the current V06 manuscript. Both manuscript cards now display the journal with an explicit submitted/target label; journal metrics remain hidden. These facts supersede all older manuscript snapshots below.
+## Build
 
-Two-page Chinese and English academic CVs are available at `public/cv/Xiuling_Wang_CV_ZH.pdf` and `public/cv/Xiuling_Wang_CV_EN.pdf`, linked from the corresponding profile sections. Rebuild with `scripts/build-academic-cv.py` using Python with ReportLab. Publication titles and authors are read from the website content. The CV records doctoral studies without claiming an awarded degree, current location in China, availability for full-time research, and the integrated EarthShape research programme. Review both PDFs visually after rebuilding.
+From the academic website root, using the installed project dependencies:
 
-## Historical override — early September 2026
-
-The [September redesign record](redesign-2026-09.md) supersedes conflicting historical snapshots below. Published papers now precede a separate manuscripts group; all seven published papers remain accessible. Metrics are collapsed, not removed. Rhizosphere uses its permanent DOI. Target journal names, metrics and homepage links are not rendered for in-preparation manuscripts. The historical target-journal fields below must not be used to infer a submission.
-
-Both manuscript title pages were rechecked on 6 September 2026. Archaeal manuscript authors: Xiuling Wang, Alexander Bartholomäus, Lars Ganzert, Thomas Friedl, Rómulo Oses, Dirk Wagner. Metagenomic manuscript authors: Xiuling Wang, Alexander Bartholomäus, Sizhong Yang, Lars Ganzert, Thomas Friedl, Rómulo Oses, Dirk Wagner. Xiuling is marked first and corresponding author in both current sources. Current titles are in `app/components/AcademicHome.tsx`; both remain in preparation, with no submission receipt asserted. Degree not yet awarded; no new current employment claim. The mobile photograph follows the text; the desktop photograph remains left.
-
-The GitHub repository is public. Do not add private manuscript files, local absolute paths, account-recovery details, unpublished reviewer correspondence, or credentials to this repository.
-
-## Public routes
-
-- Chinese: `/`
-- English: `/en`
-- The language switch in the upper-right links between these two routes.
-
-## Local assets
-
-- `assets/source/xiuling-mountains.jpg` — cleaned, EXIF-free source photograph for future recropping
-- `public/xiuling-mountains.webp` — optimised runtime hero photograph
-- `public/site-qr.svg` — QR code for the primary Cloudflare Pages URL
-- `public/og-xiuling-v3.png` — current bilingual social-sharing card (`MICROBES · ECOLOGY · DATA`)
-
-All images used by the website must remain inside `public/`. Do not hotlink profile images or QR codes.
-
-## Updating the QR code
-
-The generator is stored at `scripts/generate-qr.mjs`. After a custom domain is connected, regenerate the QR code with:
-
-```bash
-SITE_URL=https://your-domain.example npm run qr
-```
-
-## Publication update rules
-
-1. Author role labels are deliberately compact:
-   - first and corresponding author: `一作 & 通讯` / `FIRST & CORRESPONDING AUTHOR`
-   - corresponding author but not first: `通讯` / `CORRESPONDING AUTHOR`
-   - second author: `二作` / `SECOND AUTHOR`
-   - all other positions: `co-author` / `CO-AUTHOR`
-2. Active journals use the latest available JCR year. Write `IF`, not `JIF`.
-   - Applied Soil Ecology: `JCR 2025 · IF 5.6 · Q1` in Soil Science.
-   - Environmental Microbiome: `JCR 2025 · IF 6.2`; JCR quartiles are `Q1` in Genetics & Heredity and Microbiology. Springer reports the 2025 IF directly on the [journal homepage](https://link.springer.com/journal/40793).
-   - Rhizosphere: `JCR 2025 · IF 3.9 · Q1` (2025 JCR, released by Clarivate in June 2026; the preceding 2024 IF was 3.5).
-3. Show XinRui Ranking separately from JCR and always include its year. The current snapshot is the independent third-party `XinRui Ranking 2026`, released on 24 March 2026; `T1–T4` in English corresponds to `1区–4区` in Chinese. Keep the research-area ranking and every relevant JCR-category ranking rather than selecting only the best category.
-   - Applied Soil Ecology: research area Agricultural and Forestry Science `2区 TOP`; category Soil Science `2区`. [Official XinRui record](https://www.xr-scholar.com/Journals/j-64z5n0w4)
-   - Environmental Microbiome: research area Environment Science and Ecology `2区`; categories Genetics & Heredity `2区` and Microbiology `2区`. [Official XinRui record](https://www.xr-scholar.com/Journals/j-p49y3g8j)
-   - BMC Microbiology: research area Biology `2区 TOP`; category Microbiology `2区`. [Official XinRui record](https://www.xr-scholar.com/Journals/j-z4vg38e4)
-   - Rhizosphere: research area Biology `2区`; categories Plant Sciences `2区`, Microbiology `3区`, Soil Science `3区`. [Official XinRui record](https://www.xr-scholar.com/Journals/j-n4xzx702)
-   - Microorganisms: research area Biology `2区`; category Microbiology `3区`. [Official XinRui record](https://www.xr-scholar.com/Journals/j-v4g1lk04?culture=en)
-   - Scientific Reports: research area Multidisciplinary Science `3区`; category Multidisciplinary Sciences `3区`. [Official 2026 category record](https://www.xr-scholar.com/Category/JCR/Journals/2026/AObzj2EwG9?ps=50)
-   - Pakistan Journal of Botany: research area Biology `4区`; category Plant Sciences `4区`. [Official XinRui record](https://www.xr-scholar.com/Journals/j-z4vzlwmj)
-   - Science of the Total Environment has no current 2026 XinRui ranking. Keep `暂无分区` / `Not currently listed`; do not substitute a historical XinRui value or a CAS ranking.
-4. Science of the Total Environment keeps its 2024 publication-year metric: `JCR 2024 · IF 8.0 · Q1`.
-5. Update both Chinese and English status labels when a manuscript changes stage.
-6. Once a DOI and bibliographic metadata are officially assigned, replace the journal-home link and add only confirmed details. Springer and Crossref record the BMC Microbiology article as published online on 20 July 2026 with DOI `10.1186/s12866-026-05436-3`; neither source currently registers a volume, issue, page range, or article number, so the website must not invent one. Crossref/Elsevier records the published Rhizosphere article as volume `39`, article `101421`, DOI `10.1016/j.rhisph.2026.101421`; no issue number is registered. The Rhizosphere card currently opens the official Elsevier author Share Link `https://authors.elsevier.com/a/1nS2y8jaVhezS3`, which provides free access through 4 September 2026. After that date, test the Share Link and replace it with the permanent DOI URL if it no longer resolves usefully.
-7. Keep active manuscripts before published work, using the exact verified stage (`IN PREPARATION` is not `SUBMITTED` or `UNDER REVIEW`), then sort published papers in reverse chronological order. The two manuscripts being prepared for Applied Soil Ecology and Environmental Microbiome currently appear first; BMC Microbiology remains the newest published item, followed by the 2026 Rhizosphere paper and the earlier 2026 publication.
-8. Every publication and manuscript card must include its complete verified author list. Use DOI/Crossref metadata for published articles, the journal PDF for the 2016 Pakistan Journal of Botany paper, and the current private manuscript package for unpublished work. Highlight `Xiuling Wang`; preserve the published `Xiu-Ling Wang` spelling in the 2016 author list.
-9. The visible website update month is stored in both language blocks in `app/components/AcademicHome.tsx`.
-
-## Manuscript evidence
-
-The public titles, author roles, and status snapshot are stored in `app/components/AcademicHome.tsx`. Source submissions and reviewer correspondence remain in private manuscript folders outside this public repository. Verify the latest private submission package before changing any title, role, journal, status, IF, quartile, or DOI.
-
-Current public status snapshot: *Archaeal communities in intracellular and extracellular DNA fractions share broad regional patterns but diverge locally in Chilean soils* is being prepared for *Applied Soil Ecology*. *Intact-cell-associated soil metagenomic potential tracks coupled mineral–nutrient–water gradients across Chilean climate and soil depth* is being prepared for *Environmental Microbiome*. Neither manuscript has been formally submitted, so both public cards use `准备投稿` / `IN PREPARATION` and link to the target journal homepage because no public article URL or DOI exists. Both current manuscripts list `Xiuling Wang, Alexander Bartholomäus, Thomas Friedl, Dirk Wagner`, with Xiuling Wang as first author and Dirk Wagner as corresponding author. BMC Microbiology published *Depth-dependent differences between direct total DNA and an intracellular-DNA-enriched fraction in bulk-soil bacterial and fungal communities of a Lonicera japonica field* online on 20 July 2026. Its author order is `Chenyi Mao, Xiuling Wang`, with Xiuling Wang identified as corresponding author, and its DOI is `10.1186/s12866-026-05436-3`. Springer currently labels the accessible article as an unedited early version, but also records it as published; until Springer/Crossref supplies fuller bibliographic metadata, the compact card shows the journal name without an invented volume or article number. The Rhizosphere article is fully published in 2026 with Xiuling Wang listed as first and corresponding author, followed by Gaodu Liang and Li Zhuang. Its complete registered citation is *Rhizosphere* 39, 101421, DOI `10.1016/j.rhisph.2026.101421`; the card uses Elsevier's time-limited author Share Link and follows BMC Microbiology among the published papers. Affiliations and author email addresses are intentionally omitted from the compact public cards.
-
-## Profile link order
-
-1. ORCID
-2. Google Scholar
-3. LinkedIn
-4. ResearchGate
-5. GitHub
-
-Keep this order unless the public profile URLs change. Replace the ResearchGate URL if a newer maintainable profile becomes available.
-
-## Public URLs
-
-- Primary: `https://xiuling-wang.pages.dev/`
-- English: `https://xiuling-wang.pages.dev/en/`
-- GitHub Pages (legacy): `https://xiuling-wang.github.io/` — kept as secondary mirror.
-
-A separately purchased custom domain can still be connected later if desired.
-
-## Dual deployment and scroll safety
-
-- `npm test` builds the site, regenerates the shared static export, and validates the Cloudflare and GitHub artifact.
-- `scripts/export-github-pages.mjs` deliberately removes vinext hydration and RSC scripts from `docs/index.html` and `docs/en/index.html`.
-- GitHub Pages must remain plain static HTML/CSS so framework navigation cannot intercept anchor links or lock the scroll position.
-- Do not copy the raw server-rendered HTML into `docs/` without the sanitisation step.
-
-The app uses separate Chinese and English root layouts, so both local SSR and the static export must retain the correct document language. The exporter keeps a final `lang` safeguard and also removes unused framework JavaScript from `docs/`.
-
-## Visual and responsive guardrails
-
-- Keep the candid mountain photograph on the left on wide screens; do not add Chile or soil-depth labels to the photograph.
-- Keep the identity broad: `Microbial Ecologist`, with soil as a major strength rather than the only scope.
-- Maintain a clear but restrained type hierarchy. Avoid body or label text below 11–12 px.
-- Preserve the compact navigation at tablet and phone widths, 44 px touch targets, visible keyboard focus, reduced-motion support, and the native QR popover.
-- Check at minimum: 1440 px desktop, 1024 px small laptop, 768 px tablet, 390 px phone, 320 px narrow phone, and a short landscape viewport.
-- Keep the page editorial and lively, but avoid generic stock science imagery, excessive animation, fake affiliations, or decorative claims.
-
-## Build and deployment
-
-Run the full local check:
-
-```bash
-npm ci
+```sh
 npm run lint
 npm test
 ```
 
-`npm test` rebuilds `docs/`, checks both languages, verifies the dedicated 404 and crawl files, and confirms that no framework scripts enter the static artifact.
+The test command builds and checks the static artifact under `docs/`. Do not hand-edit generated pages. If a CV entry changes, update the CV date and regenerate both PDFs with `scripts/build-academic-cv.py` (Python with ReportLab) before testing. Use `npm run qr` to regenerate the separate Chinese and English QR assets.
 
-Deploy the same `docs/` artifact to Cloudflare Pages:
+The static export contains no client scripts. Check the two language pages, the QR destinations and the actual PDF downloads before and after any production release. If section IDs change, update the matching language links in `AcademicHome.tsx` and the `:target` selectors in `app/globals.css`.
 
-```bash
-npx wrangler pages deploy docs/ --project-name=xiuling-wang --branch=github
-```
+## Publish
 
-Push `main` to update the GitHub Pages mirror. Never hand-edit generated files under `docs/`.
+- Primary Cloudflare Pages project: `xiuling-wang`, production branch `github`. Publish only the inspected `docs/` artifact.
+- The separate [GitHub Pages mirror](https://xiuling-wang.github.io/) is updated only after review of the candidate public diff. A Cloudflare deployment does not update the mirror.
+- Review what is already tracked as well as what is ignored. Keep private correspondence, source archives, review notes, and unrelated projects out of staged files and deployment artifacts. Do not stage the whole working tree.
+
+## Release history
+
+- 2026-12-12. Published research findings, individual project links, anchored language switching, and open code and data links on both academic pages. Verified the two homepages, stylesheet, QR codes, sitemap and unchanged November CVs on the production hostname. Cloudflare Pages deployment `66fcce86`.
+- 2026-12-02. Revised both homepages to describe the EarthShape and Ferula rhizosphere studies in plainer language. Verified production Chinese and English pages, QR assets and the 2026-11-22 CV downloads against the static export. Cloudflare Pages deployment `f9ecba79`.
+- 2026-11-20: bilingual EarthShape description clarified; only the academic Cloudflare site was updated at that release.
+- 2026-11-17: publication data and both academic CVs were synchronized, including the full BMC Microbiology citation.

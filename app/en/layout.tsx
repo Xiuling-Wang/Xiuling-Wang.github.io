@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import siteMeta from "../../content/site-meta.json";
 import "../globals.css";
 
-const siteUrl = new URL("https://xiuling-wang.pages.dev/");
+const siteUrl = new URL(siteMeta.siteUrl);
 const title = "Xiuling Wang | Microbial Ecologist & Microbiome Researcher";
-const description = "Microbial ecologist combining low-biomass molecular methods, R-based statistics and reproducible analysis across soil and rhizosphere microbiomes. Seeking postdoctoral and related research opportunities.";
+const description = "Xiuling Wang studies deep-soil microbiomes in Chile and wild plant rhizospheres in Xinjiang. Explore selected research, papers, analysis code and data.";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,

@@ -40,3 +40,16 @@ next-env.d.ts
 /.wrangler/
 /outputs/
 /work/
+
+# Local-only materials; never stage or include in a public build.
+/.local/
+/correspondence_recovered/
+/Outlook*.md
+/reviews/
+/qa/
+/tmp/
+/output/
+/industry-site/
+/assets/archive/
+/assets/source/cv-publications-*.json
+/scripts/build-cv-20*.py

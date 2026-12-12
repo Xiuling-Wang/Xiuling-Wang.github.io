@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import siteMeta from "../../content/site-meta.json";
 import "../globals.css";
 
-const siteUrl = new URL("https://xiuling-wang.pages.dev/");
+const siteUrl = new URL(siteMeta.siteUrl);
 const title = "王秀玲 Xiuling Wang｜微生物生态与微生物组研究";
-const description = "微生物生态与微生物组研究者，结合低生物量分子实验、R统计分析与可复现研究，关注土壤、根际与环境梯度；寻找博后及相关研究机会。";
+const description = "王秀玲的微生物生态研究：智利气候梯度下的深层土壤微生物、新疆野生阿魏根际的细菌与真菌。浏览代表研究、论文、分析代码和公开数据。";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,

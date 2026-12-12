@@ -1,0 +1,2 @@
+# Review PDFs as binary artifacts, not as their internal PDF syntax.
+*.pdf binary
