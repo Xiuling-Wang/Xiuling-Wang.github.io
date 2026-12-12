@@ -53,6 +53,41 @@ for (const [locale, page, cv] of [["zh", "index.html", "ZH"], ["en", "en/index.h
     if (!zh) assert.match(projects, /<em>Ferula<\/em> species/);
   });
 
+  test(`${locale}: Chile soil profile has a local illustration and translated comparison`, async () => {
+    const html = await readFile(new URL(`../docs/${page}`, import.meta.url), "utf8");
+    const plate = html.match(/<figure class="chile-profile">[\s\S]*?<\/figure>/)?.[0];
+    assert.ok(plate);
+    assert.match(plate, /src="\/chile-soil-profile\.webp"[^>]*alt="[^"]+"/);
+    const asset = await readFile(new URL("../docs/chile-soil-profile.webp", import.meta.url));
+    assert.equal(asset.toString("ascii", 8, 12), "WEBP");
+    assert.match(plate, /0 cm.*100 cm.*200 cm/s);
+    assert.match(plate, locale === "zh" ? /干旱.*4 个样地.*湿润/s : /Arid.*4 sites.*Humid/s);
+    assert.match(plate, locale === "zh"
+      ? /iDNA.*层间差异较大.*eDNA.*层间差异较小/s
+      : /iDNA.*More variable.*eDNA.*Less variable/s);
+  });
+
+  test(`${locale}: DNA pools stay distinct and link to the right research`, async () => {
+    const html = await readFile(new URL(`../docs/${page}`, import.meta.url), "utf8");
+    const diagram = html.match(/<figure class="dna-method" id="dna-pools">[\s\S]*?<\/figure>/)?.[0];
+    assert.ok(diagram);
+    const zh = locale === "zh";
+    const labels = diagram.replace(/<[^>]*>/g, " ");
+    assert.match(diagram, /aria-label="[^"]*50 mL Falcon/);
+    assert.match(labels, zh ? /50 mL.*洗脱.*0\.22 μm 过滤/s : /50 mL.*Elution.*0\.22 μm filter/s);
+    assert.match(labels, zh ? /iDNA.*胞内 DNA.*截留的细胞.*eDNA.*胞外 DNA.*滤液/s
+      : /iDNA.*Intracellular DNA.*cells retained.*eDNA.*Extracellular DNA.*filtrate/s);
+    const paths = [...diagram.matchAll(/<i class="((?:intra|extra)-(?:shotgun|amplicon))"/g)].map(match => match[1]);
+    assert.deepEqual(paths.sort(), ["extra-amplicon", "intra-amplicon", "intra-shotgun"]);
+    const shotgun = diagram.match(/<div class="dna-reads dna-shotgun">.*?<\/div>/s)?.[0];
+    assert.ok(shotgun && !shotgun.includes("eDNA"));
+    assert.match(shotgun, zh ? /宏基因组测序.*部分 iDNA 样品/s : /Shotgun metagenomic sequencing.*subset of iDNA samples/s);
+    assert.match(shotgun, /href="#metagenomics"/);
+    assert.match(diagram, /dna-amplicon.*16S rRNA.*iDNA.*eDNA.*href="#earthshape".*href="#archaea"/s);
+    assert.ok(html.indexOf('id="earthshape"') < html.indexOf(diagram));
+    assert.ok(html.indexOf(diagram) < html.indexOf('id="rhizosphere"'));
+  });
+
   test(`${locale}: open resources, project permalinks and translated fragments`, async () => {
     const html = await readFile(new URL(`../docs/${page}`, import.meta.url), "utf8");
     const other = locale === "zh" ? "/en/" : "/";
@@ -60,7 +95,7 @@ for (const [locale, page, cv] of [["zh", "index.html", "ZH"], ["en", "en/index.h
     assert.equal(new Set(ids).size, ids.length);
     const sections = Array.from(html.matchAll(/<section [^>]*id="([^"]+)"/g), m => m[1]);
     assert.deepEqual(sections, ["top", "profile", "project", "publications", "open-science", "background", "skills", "contact"]);
-    for (const id of [...sections.slice(1), "earthshape", "rhizosphere", "soil-dna-fractions", "metagenomics", "archaea", "ongoing-work"]) {
+    for (const id of [...sections.slice(1), "earthshape", "dna-pools", "rhizosphere", "soil-dna-fractions", "metagenomics", "archaea", "ongoing-work"]) {
       assert.ok(ids.includes(id) && html.includes(`href="${other}#${id}"`), id);
     }
     for (const [, fragment] of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(fragment), fragment);

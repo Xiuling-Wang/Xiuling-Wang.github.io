@@ -12,6 +12,7 @@ import {
 import { archiveDoi, chileStudies, selectedWork } from "../../content/selected-work";
 import publicationRecords from "../../content/publications.json";
 import siteMeta from "../../content/site-meta.json";
+import SoilDnaWorkflow from "./SoilDnaWorkflow";
 
 type Locale = "zh" | "en";
 
@@ -202,10 +203,54 @@ function ProjectTitle({ id, title }: { id: string; title: string }) {
   return <h3><a className="project-link" href={`#${id}`}>{renderScientificText(title)} <Link2 aria-hidden="true" size={19} /></a></h3>;
 }
 
+function ChileSoilProfile({ locale }: { locale: Locale }) {
+  const zh = locale === "zh";
+  return (
+    <figure className="chile-profile">
+      <div className="profile-plate">
+        <img src="/chile-soil-profile.webp" width={1122} height={1402} loading="lazy" decoding="async"
+          alt={zh
+            ? "智利海岸山脉土壤剖面示意图：从少植被的荒漠、灌丛到森林，地下可见根系和土层。"
+            : "Schematic soil profile across the Chilean Coastal Cordillera, from sparse desert and scrub to forest, with roots and soil layers below."} />
+        <div className="profile-gradient">
+          <span>{zh ? "干旱" : "Arid"}</span>
+          <span>{zh ? "4 个样地" : "4 sites"}</span>
+          <span>{zh ? "湿润" : "Humid"}</span>
+        </div>
+        <div className="profile-ruler" aria-hidden="true">
+          <span>0 cm</span><span>100 cm</span><span>200 cm</span>
+        </div>
+      </div>
+      <figcaption>
+        <p>{zh ? "不同土层的细菌群落组成" : "Bacterial composition across depths"}</p>
+        <div className="profile-pool">
+          <svg viewBox="0 0 48 40" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <g transform="rotate(-24 24 20)">
+              <rect x="4" y="9" width="40" height="22" rx="11" fill="currentColor" fillOpacity=".14" />
+              <path d="M12 20c3-11 8 10 12 0s11-5 11 0-6 8-10 1-8-8-10-3 6 10 7 3" />
+              <path d="M12 15h.5M36 24h.5M29 25h.5" strokeWidth="2.6" />
+            </g>
+          </svg>
+          <div><b>iDNA</b><span>{zh ? "层间差异较大" : "More variable"}</span></div>
+        </div>
+        <div className="profile-pool">
+          <svg viewBox="0 0 48 40" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+            <g transform="rotate(-32 24 20)">
+              <path d="M3 13C14 13 14 27 24 27S34 13 45 13M3 27C14 27 14 13 24 13S34 27 45 27" />
+              <path d="M6 14v12m4-9v6m9-7v8m5-11v14m5-11v8m9-7v6m4-9v12" strokeWidth="1.4" />
+            </g>
+          </svg>
+          <div><b>eDNA</b><span>{zh ? "层间差异较小" : "Less variable"}</span></div>
+        </div>
+      </figcaption>
+    </figure>
+  );
+}
+
 // Keep deep links usable in the script-free export. CSS shows the matching
 // translation when the reader follows a section or project anchor.
 const readingTargets = [
-  "profile", "research", "project", "earthshape", ...selectedWork.map(({ id }) => id),
+  "profile", "research", "project", "earthshape", "dna-pools", ...selectedWork.map(({ id }) => id),
   "publications", "ongoing-work", "archaea", "open-science", "background", "skills", "contact",
 ];
 
@@ -367,20 +412,21 @@ export default function AcademicHome({ locale }: { locale: Locale }) {
             <span>{t.projectText}</span>
             <span className="project-role"><strong>{isZh ? "我的贡献：" : "My contribution: "}</strong>{t.projectContribution}</span>
             <span className="project-period">{t.participation}</span>
-            <div className="project-tags"><b>iDNA / eDNA</b><b>16S rRNA</b><b>0–200 cm</b><b>{isZh ? "德国—智利" : "Germany–Chile"}</b></div>
+            <div className="project-tags">
+              <a href="#dna-pools" aria-label={isZh ? "查看 iDNA / eDNA 分离示意图" : "View the iDNA / eDNA diagram"}>
+                iDNA / eDNA <ArrowDown size={16} aria-hidden="true" />
+              </a>
+              <b>16S rRNA</b><b>0–200 cm</b><b>{isZh ? "德国—智利" : "Germany–Chile"}</b>
+            </div>
             <div className="resource-links">
               {earthShapePaper && <ResearchLink href={earthShapePaper.href}>{isZh ? "论文" : "Paper"} · 2024</ResearchLink>}
               <ResourceLinks study="bacteria" locale={locale} />
               <ResearchLink href="https://www.gfz.de/en/section/geomicrobiology/projects/earthshape-microbiological-stabilization-of-the-earths-surface-across-a-climate-gradient">{t.projectLink}</ResearchLink>
             </div>
           </div>
-          <div className="climate-visual" aria-hidden="true">
-            <div className="climate-labels"><span>{isZh ? "干旱" : "ARID"}</span><span>{isZh ? "湿润" : "HUMID"}</span></div>
-            <div className="climate-line"><i /><i /><i /><i /><i /></div>
-            <div className="soil-depth"><span>0 cm</span><i /><i /><i /><strong>200 cm</strong></div>
-            <div className="climate-caption">{isZh ? "气候 × 深度 × 微生物" : "climate × depth × microbes"}</div>
-          </div>
+          <ChileSoilProfile locale={locale} />
         </article>
+        <SoilDnaWorkflow locale={locale} />
         <div className="work-list">
           {selectedWork.map((work, index) => <article className="work-row" id={work.id} key={work.id}>
             <span className="work-number">{String(index + 2).padStart(2, "0")}</span>
