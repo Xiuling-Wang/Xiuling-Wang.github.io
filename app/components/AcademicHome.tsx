@@ -292,6 +292,43 @@ function LanguageLink({ locale, current }: { locale: Locale; current: Locale }) 
   </>;
 }
 
+// Small ornamental umbel for the closing page, not a labelled research figure.
+function BotanicalSprig() {
+  return (
+    <svg className="contact-sprig" aria-hidden="true" viewBox="0 0 300 240" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+      <defs>
+        <g id="umbel-ray">
+          <path d="M0 0 Q1 -13 0 -31 M0 -31 l-7 -6 M0 -31 l-3 -9 M0 -31 l2 -10 M0 -31 l7 -7" />
+          <g fill="#f4cf97" stroke="none">
+            <circle cx="-7" cy="-37" r="2.6" /><circle cx="-3" cy="-40" r="2.3" />
+            <circle cx="2" cy="-41" r="2.5" /><circle cx="7" cy="-38" r="2.1" />
+          </g>
+        </g>
+        <g id="umbel-head">
+          {[-69, -45, -23, 0, 22, 46, 70].map(angle => (
+            <use key={angle} href="#umbel-ray" transform={`rotate(${angle}) scale(${1.4 - Math.abs(angle) / 150})`} />
+          ))}
+        </g>
+        <path id="sprig-leaf" d="M0 0 Q-13 -21 -50 -21 Q-25 -4 0 0 Z" fill="currentColor" fillOpacity=".18" />
+      </defs>
+      <g opacity=".8">
+        <path d="M135 233 Q181 157 168 79 M155 192 Q157 157 87 119 M164 159 Q169 143 232 117" strokeWidth="2.2" />
+        <path d="M142 220 Q120 193 60 186 M150 203 Q193 206 234 164 M159 177 Q175 164 210 172" />
+        <use href="#sprig-leaf" transform="translate(116 200) rotate(19)" />
+        <use href="#sprig-leaf" transform="translate(100 194) rotate(-23) scale(.85)" />
+        <use href="#sprig-leaf" transform="translate(83 190) scale(.88)" />
+        <use href="#sprig-leaf" transform="translate(182 197) scale(-1 1) rotate(-21)" />
+        <use href="#sprig-leaf" transform="translate(197 192) scale(-.9 .9) rotate(25)" />
+        <use href="#sprig-leaf" transform="translate(213 181) scale(-1 1) rotate(-12)" />
+        <use href="#sprig-leaf" transform="translate(146 164) rotate(-11) scale(.75)" />
+        <use href="#umbel-head" transform="translate(168 79) rotate(10)" />
+        <use href="#umbel-head" transform="translate(87 119) rotate(-26) scale(.77)" />
+        <use href="#umbel-head" transform="translate(232 117) rotate(34) scale(.68)" />
+      </g>
+    </svg>
+  );
+}
+
 function SkillCard({ skill, locale }: { skill: (typeof skills)[number]; locale: Locale }) {
   const Icon = skill.icon;
   return (
@@ -353,10 +390,10 @@ export default function AcademicHome({ locale }: { locale: Locale }) {
       <header className="site-header">
         <div className="brand-zone">
           <button className="qr-link qr-popover-trigger" type="button" popoverTarget="site-qr-popover" popoverTargetAction="show" aria-controls="site-qr-popover" aria-haspopup="dialog" aria-label={t.qr} title={t.qr}>
-            <img src={qrAsset} alt="" width={56} height={56} />
+            <img src={qrAsset} alt="" width={62} height={62} />
           </button>
           <a className="qr-link qr-fallback-trigger" href={qrAsset} aria-label={t.qr} title={t.qr}>
-            <img src={qrAsset} alt="" width={56} height={56} />
+            <img src={qrAsset} alt="" width={62} height={62} />
           </a>
           <a className="wordmark" href="#top" aria-label={`Xiuling Wang — ${t.top}`}>
             <span>Xiuling Wang</span>
@@ -382,9 +419,9 @@ export default function AcademicHome({ locale }: { locale: Locale }) {
       <div className="qr-modal" id="site-qr-popover" popover="auto" role="dialog" aria-label={t.qr}>
         <div className="qr-modal-card">
           <div className="qr-toolbar">
-          <button className="qr-modal-close" type="button" popoverTarget="site-qr-popover" popoverTargetAction="hide" aria-label={isZh ? "关闭二维码" : "Close QR code"} autoFocus>×</button>
+            <button className="qr-modal-close" type="button" popoverTarget="site-qr-popover" popoverTargetAction="hide" aria-label={isZh ? "关闭二维码" : "Close QR code"} autoFocus>×</button>
           </div>
-          <img src={qrAsset} alt={t.qr} width={330} height={330} />
+          <img src={qrAsset} alt={t.qr} width={310} height={310} />
           <p>{isZh ? "手机扫描，打开个人主页" : "Scan with your phone to open the website"}</p>
           <a className="qr-direct-link" href={qrDestination}>{qrDestination.replace("https://", "")} <ArrowUpRight size={14} /></a>
         </div>
@@ -536,6 +573,7 @@ export default function AcademicHome({ locale }: { locale: Locale }) {
 
       <section className="contact section" id="contact">
         <div className="contact-inner">
+        <BotanicalSprig />
         <p className="contact-label"><span /> <span className="contact-label-text">{t.contact} <span className="contact-wave" aria-hidden="true">👋</span></span></p>
         <h2>{t.contactText}</h2>
         <p className="contact-intent">{t.contactIntro}</p>
