@@ -35,8 +35,10 @@ type Publication = {
 
 const publications: Publication[] = publicationRecords;
 const publishedPapers = publications.filter((p) => !p.statusZh);
-const manuscripts = publications.filter((p) => p.statusZh);
-const leadPaperCount = publishedPapers.filter((p) => /\b(first|corresponding) author\b/i.test(p.roleEn)).length;
+const acceptedPapers = publications.filter((p) => p.statusEn === "Accepted");
+const reviewedPapers = [...acceptedPapers, ...publishedPapers];
+const manuscripts = publications.filter((p) => p.statusEn && p.statusEn !== "Accepted");
+const leadPaperCount = reviewedPapers.filter((p) => /\b(first|corresponding) author\b/i.test(p.roleEn)).length;
 const earthShapePaper = publishedPapers.find((p) => p.href.endsWith("/10.1016/j.scitotenv.2024.173846"));
 const metagenomicPaper = publications.find((p) => p.href.endsWith("/journal/40793"));
 const updatedDate = siteMeta.updatedDate.replaceAll("-", ".");
@@ -68,7 +70,7 @@ const copy = {
       ["专业背景", "微生物学博士研究 · 生态学理学硕士 · 地理科学理学学士"],
       ["国际项目", "DFG EarthShape · 德国—智利"],
       ["工作语言", "中文（母语）· 英语"],
-      ["发表记录", `${publishedPapers.length} 篇同行评议论文，其中 ${leadPaperCount} 篇以第一、共同第一或通讯作者身份发表（按论文去重）`],
+      ["发表记录", `已发表 ${publishedPapers.length} 篇，已接收 ${acceptedPapers.length} 篇，其中 ${leadPaperCount} 篇为第一、共同第一或通讯作者`],
     ],
     project: "代表研究",
     projectTitle: "智利土壤细菌群落如何随深度变化？",
@@ -115,7 +117,7 @@ const copy = {
       ["Background", "Doctoral studies in Microbiology · MSc in Ecology · BSc in Geographical Sciences"],
       ["International project", "DFG EarthShape · Germany–Chile"],
       ["Languages", "Chinese (native) · English"],
-      ["Publications", `${publishedPapers.length} peer-reviewed papers, ${leadPaperCount} as first, co-first or corresponding author (each paper counted once)`],
+      ["Publications", `${publishedPapers.length} published, ${acceptedPapers.length} accepted; ${leadPaperCount} as first, co-first or corresponding author`],
     ],
     project: "Selected Research",
     projectTitle: "How do bacterial communities change with soil depth in Chile?",
@@ -343,7 +345,8 @@ function SkillCard({ skill, locale }: { skill: (typeof skills)[number]; locale: 
 
 function PublicationCard({ publication: p, index, locale }: { publication: Publication; index: number; locale: Locale }) {
   const isZh = locale === "zh";
-  const isManuscript = Boolean(p.statusZh);
+  const isPublished = !p.statusEn;
+  const isManuscript = !isPublished && p.statusEn !== "Accepted";
   const isArchaealStudy = p.journal === "Applied Soil Ecology";
   return (
     <li id={isArchaealStudy ? "archaea" : undefined} className={isManuscript ? "publication-manuscript" : undefined}>
@@ -353,16 +356,18 @@ function PublicationCard({ publication: p, index, locale }: { publication: Publi
           <div className="publication-topline">
             <span>{isZh ? p.yearZh : p.yearEn}</span>
             <b>{isZh ? p.roleZh : p.roleEn}</b>
-            {isManuscript && <em>{isZh ? p.statusZh : p.statusEn}</em>}
+            {!isPublished && <em>{isZh ? p.statusZh : p.statusEn}</em>}
           </div>
-          <h3>{isManuscript ? renderScientificText(p.title) : <a href={p.href} target="_blank" rel="noopener noreferrer">{renderScientificText(p.title)} <ArrowUpRight size={16} aria-hidden="true" /></a>}</h3>
+          <h3>{!isPublished ? renderScientificText(p.title) : <a href={p.href} target="_blank" rel="noopener noreferrer">{renderScientificText(p.title)} <ArrowUpRight size={16} aria-hidden="true" /></a>}</h3>
           <p className="publication-authors" aria-label={isZh ? "作者" : "Authors"}>
             {p.authors.map((author, authorIndex) => <span key={author}>{authorIndex > 0 && ", "}{author === "Xiuling Wang" || author === "Xiu-Ling Wang" ? <strong>{author}</strong> : author}</span>)}
           </p>
-          {isManuscript && <p className="publication-journal">{p.statusEn === "In preparation" ? (isZh ? "拟投稿期刊：" : "Target journal: ") : (isZh ? "期刊：" : "Journal: ")}<a href={p.href} target="_blank" rel="noopener noreferrer">{p.journal}</a></p>}
+          <p className="publication-journal">{isPublished ? p.journal : <>
+            {p.statusEn === "In preparation" ? (isZh ? "拟投稿期刊：" : "Target journal: ") : (isZh ? "期刊：" : "Journal: ")}
+            <a href={p.href} target="_blank" rel="noopener noreferrer">{p.journal}</a>
+          </>}</p>
           {isArchaealStudy && <div className="resource-links"><ResourceLinks study="archaea" locale={locale} /></div>}
-          {!isManuscript && <>
-            <p className="publication-journal">{p.journal}</p>
+          {!isManuscript && (
             <details className="journal-metrics">
               <summary>{isZh ? "期刊指标与分区" : "Journal metrics & rankings"}</summary>
               <div className="publication-details">
@@ -370,7 +375,7 @@ function PublicationCard({ publication: p, index, locale }: { publication: Publi
                 <strong className="publication-ranking-xinrui">{isZh ? p.xinruiZh : p.xinruiEn}</strong>
               </div>
             </details>
-          </>}
+          )}
         </div>
       </article>
     </li>
@@ -517,8 +522,8 @@ export default function AcademicHome({ locale }: { locale: Locale }) {
         <div className="section-heading publication-heading">
           <div className="section-title"><span>03</span><h2>{t.publications}</h2></div>
         </div>
-        <ol className="publication-list" aria-label={isZh ? "已发表论文" : "Published papers"}>
-          {publishedPapers.map((publication, index) => <PublicationCard key={publication.title} publication={publication} index={index} locale={locale} />)}
+        <ol className="publication-list" aria-label={isZh ? "已发表及已接收论文" : "Published and accepted papers"}>
+          {reviewedPapers.map((publication, index) => <PublicationCard key={publication.title} publication={publication} index={index} locale={locale} />)}
         </ol>
         <h3 className="ongoing-heading" id="ongoing-work">{isZh ? "进行中的稿件" : "Manuscripts in Progress"}</h3>
         <ol className="publication-list" aria-label={isZh ? "进行中的稿件" : "Manuscripts in progress"}>

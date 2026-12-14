@@ -21,8 +21,10 @@ DATE = META['cvVersion']
 SITE = META['siteUrl']
 DATA = json.loads((ROOT/'content/publications.json').read_text())
 PUBS = [p for p in DATA if not p.get('statusEn')]
-MS = [p for p in DATA if p.get('statusEn')]
-LEAD = sum(bool(re.search(r'\b(first|corresponding) author\b',p['roleEn'],re.I)) for p in PUBS)
+ACCEPTED = [p for p in DATA if p.get('statusEn') == 'Accepted']
+REVIEWED = ACCEPTED + PUBS
+MS = [p for p in DATA if p.get('statusEn') and p['statusEn'] != 'Accepted']
+LEAD = sum(bool(re.search(r'\b(first|corresponding) author\b',p['roleEn'],re.I)) for p in REVIEWED)
 def node(expr,*opts):
     return json.loads(subprocess.check_output(['node','--input-type=module','-e',expr,*opts], cwd=ROOT))
 LINKS = node("""import {chileStudies,archiveDoi,selectedWork} from './content/selected-work.ts';
@@ -169,8 +171,8 @@ def make(zh):
         c.restoreState()
     else:umbel(c,R-131,22,.45)
     round_cut(c,L,158,A,31,6,19,WASH)
-    line(t(f'发表 {len(PUBS)} 篇同行评议论文，其中 {LEAD} 篇为第一、共同第一或通讯作者。',
-           f'{len(PUBS)} peer-reviewed papers, {LEAD} as first, co-first or corresponding author.'),L+13,178,10.7,'SansB',FOREST)
+    line(t(f'已发表 {len(PUBS)} 篇，已接收 {len(ACCEPTED)} 篇，其中 {LEAD} 篇为第一、共同第一或通讯作者。',
+           f'{len(PUBS)} published, {len(ACCEPTED)} accepted; {LEAD} as first, co-first or corresponding author.'),L+13,178,10.7,'SansB',FOREST)
     section(t('代表研究与贡献','Selected research contributions'),221)
     chile=next(p for p in PUBS if 'scitotenv' in p['href'])
     meta=next(p for p in MS if p['journal']=='Environmental Microbiome')
@@ -224,15 +226,20 @@ def make(zh):
       ('2018 - 2019',t('科研实习','Research intern'),t('上海市农业科学院食用菌研究所','Institute of Edible Fungi, Shanghai Academy of Agricultural Sciences'))])
     endpage(1)
 
-    header(2,t('学术成果     /     同行评议','RESEARCH OUTPUT     /     PEER REVIEWED'),t('已发表论文','Publications'))
+    header(2,t('学术成果     /     同行评议','RESEARCH OUTPUT     /     PEER REVIEWED'),t('已发表及已接收论文','Published and accepted papers'))
     def reference(p,y,draw):
         x=L+55; w=R-x
         title=article_title(p['title']).replace("rhizosphere of four <i>Ferula</i> species", "rhizosphere of<br/>four <i>Ferula</i> species").replace("habitats in northern Xinjiang", "habitats<br/>in northern Xinjiang")
-        end=para(title,x,y,w,11.9,14.8,'BookB',INK,draw,p['href'])
+        accepted=p.get('statusEn')=='Accepted'
+        end=para(title,x,y,w,11.9,14.8,'BookB',INK,draw,None if accepted else p['href'])
         end=para(author_line(p['authors']),x,end+4,w,9.4,12.4,'Sans',MUTED,draw)
-        journal,vol,article=p['journal'].split(' · ')
-        label='<i>'+escape(journal)+'</i> '+vol+', '+article+'   /   <b>'+p['role'+t('Zh','En')]+'</b>'
-        end=para(label,x,end+3,w,9.6,12.6,'Sans',FOREST,draw)
+        if accepted:
+            citation='<i>'+escape(p['journal'])+'</i> · <b>'+p['status'+t('Zh','En')]+'</b>'
+        else:
+            journal,vol,article=p['journal'].split(' · ')
+            citation='<i>'+escape(journal)+'</i> '+vol+', '+article
+        label=citation+'   /   <b>'+p['role'+t('Zh','En')]+'</b>'
+        end=para(label,x,end+3,w,9.6,12.6,'Sans',FOREST,draw,p['href'] if accepted else None)
         if draw:
             line(p['yearEn'],L,y+12,14.5,'Book',CLAY)
             jcr=re.search(r'JCR (\d+)',p['metricEn'])[1]
@@ -240,11 +247,11 @@ def make(zh):
             line('JCR '+jcr,L,y+29,8.35,'Sans',MUTED)
             line(q+('*' if 'PUBLICATION YEAR' in p['metricEn'] else ''),L,y+42,9.7,'SansB',FOREST)
         return end
-    heights=[reference(p,0,False) for p in PUBS]
-    gap=(753-112-sum(heights))/(len(PUBS)-1)
+    heights=[reference(p,0,False) for p in REVIEWED]
+    gap=(753-112-sum(heights))/(len(REVIEWED)-1)
     assert gap>12,(gap,heights)
     y=112
-    for i,p in enumerate(PUBS):
+    for i,p in enumerate(REVIEWED):
         rule(y-(gap/2 if i else 15))
         y=reference(p,y,True)+gap
     line(t('* Science of the Total Environment 使用发表年度的 JCR 分区。','* The quartile for Science of the Total Environment is from the publication year.'),L,779,8.9,'Sans',MUTED)
