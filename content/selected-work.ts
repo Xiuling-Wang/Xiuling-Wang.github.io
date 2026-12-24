@@ -8,11 +8,13 @@ export const chileStudies = {
   },
   archaea: {
     title: { zh: "土壤古菌", en: "Soil archaea" },
+    figureGuide: "https://github.com/Xiuling-Wang/chile-soil-archaea/tree/ca60dfaa7b28dd70a98e46f73bb709c9e1163619/journal_figures",
     code: "https://github.com/Xiuling-Wang/chile-soil-archaea",
     accession: amplicons,
   },
   metagenomics: {
     title: { zh: "土壤宏基因组", en: "Soil metagenomics" },
+    figureGuide: "https://github.com/Xiuling-Wang/chile-soil-metagenomics/tree/39a5c526a52cd5c203a1252af4b3de91fbfffd52/study_inputs",
     code: "https://github.com/Xiuling-Wang/chile-soil-metagenomics",
     accession: "PRJEB123235",
   },
@@ -44,6 +46,14 @@ export const selectedWork = [
     methods: { zh: "ITS1 · 群落生态学 · R", en: "ITS1 · Community ecology · R" },
     paper: "https://doi.org/10.1016/j.rhisph.2026.101421",
     journal: "Rhizosphere (2026)",
+    companionPaper: "https://doi.org/10.1038/s41598-018-22802-y",
+    companionLabel: {
+      zh: "根际细菌 · Scientific Reports (2018)",
+      en: "Rhizosphere bacteria · Scientific Reports (2018)",
+    },
+    code: "https://github.com/Xiuling-Wang/Rhizosphere-fungal-communities-of-four-Ferula-species-in-their-native-habitats-in-northern-Xinjiang",
+    data: "https://ngdc.cncb.ac.cn/gsa/browse/CRA015212",
+    accession: "CRA015212",
   },
   {
     id: "soil-dna-fractions",
@@ -69,6 +79,7 @@ export const selectedWork = [
     paper: "https://link.springer.com/article/10.1186/s12866-026-05436-3",
     journal: "BMC Microbiology (2026)",
     data: "https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1404232/",
+    accession: "PRJNA1404232",
   },
   {
     id: "metagenomics",
@@ -82,8 +93,8 @@ export const selectedWork = [
       legend: { zh: ["目标基因", "相邻基因"], en: ["Gene of interest", "Neighbouring genes"] },
     },
     summary: {
-      zh: "沿智利海岸山脉的气候梯度，微生物的资源利用潜力如何随地点和土层变化？我比较了不同土样的功能基因组成，并分析了部分基因在基因组中的邻近区域。",
-      en: "How does the genetic potential for microbial resource use vary across sites and soil depths along the Chilean Coastal Cordillera? I compared functional gene profiles and examined the genomic context of selected genes.",
+      zh: "我分析了智利四个样地的 15 份土壤宏基因组。其中三个样地各有 3 份表土样品。在这 9 份样品中，样地差异解释了功能基因组成（KEGG Orthology，KO）变异的 50.6%。我还比较了重建基因组中固碳和摄磷基因的排列。",
+      en: "I analysed 15 soil metagenomes from four sites in Chile. Three sites each contributed three topsoil samples. Across these nine samples, site explained 50.6% of the variation in KEGG Orthology (KO) profiles. I also examined how genes for carbon fixation and phosphate uptake were arranged in reconstructed genomes.",
     },
     contribution: {
       zh: "独立一作、独立通讯。负责下游数据分析、统计、生态解释与论文写作；上游生物信息分析由合作者完成。",

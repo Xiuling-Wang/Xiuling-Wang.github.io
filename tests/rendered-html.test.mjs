@@ -22,7 +22,7 @@ for (const locale of ["zh", "en"]) {
     const zh = locale === "zh";
     assert.match(html, zh ? /<html lang="zh-CN">/ : /<html lang="en">/);
     assert.match(html, zh ? /微生物生态与微生物组研究者/ : /Microbial Ecologist &amp; Microbiome Researcher/);
-    assert.match(html, zh ? /博士论文进行中/ : /doctoral dissertation in progress/);
+    assert.match(html, zh ? /博士论文全稿已交导师审阅/ : /full dissertation draft under supervisor review/);
     assert.match(html, zh ? /拟获学位：自然科学博士（Dr\. rer\. nat\.）；导师：Dirk Wagner 教授/ : /Degree sought: Dr\. rer\. nat\. · Supervisor: Prof\. Dirk Wagner/);
     assert.doesNotMatch(html, /学位尚未授予|不代表博士毕业|degree not yet awarded/);
     assert.match(html, zh ? /欢迎围绕微生物生态与微生物组研究交流合作/ : /I welcome collaborations in microbial ecology and microbiome research/);
@@ -33,7 +33,7 @@ for (const locale of ["zh", "en"]) {
     assert.match(html, zh ? /上游生物信息分析由合作者完成/ : /Collaborators conducted the upstream bioinformatics/);
     assert.doesNotMatch(html, /class="platform-strip"/);
     assert.ok(html.includes(siteMeta.updatedDate.replaceAll("-", ".")));
-    assert.match(html, zh ? /已发表 7 篇，已接收 1 篇，其中 7 篇/ : /7 published, 1 accepted; 7 as first, co-first or corresponding author/);
+    assert.match(html, zh ? /已发表 7 篇，待刊 1 篇。第一或通讯作者共 7 篇，其中第一作者 5 篇（含共同一作 1 篇）/ : /7 published, 1 in press. First or corresponding author on 7 papers, including 5 first-author papers \(1 shared\)/);
     assert.doesNotMatch(html, /class="skill-tags"><\/div>/);
     assert.match(html, zh ? /可复现工作流与科研写作/ : /Reproducible workflows &amp; scientific writing/);
 
@@ -49,14 +49,18 @@ for (const locale of ["zh", "en"]) {
     assert.match(manuscripts, /Environmental Microbiome/);
     assert.match(manuscripts, /href="https:\/\/link.springer.com\/journal\/40793"/);
     assert.equal((manuscripts.match(zh ? /<em>(?:准备投稿|准备中)<\/em>/g : /<em>In preparation<\/em>/g) ?? []).length, 1);
-    assert.equal((manuscripts.match(zh ? /<em>已投稿<\/em>/g : /<em>Submitted<\/em>/g) ?? []).length, 1);
+    assert.equal((manuscripts.match(zh ? /<em>修改中，准备重投<\/em>/g : /<em>Preparing for resubmission<\/em>/g) ?? []).length, 1);
     assert.match(html, zh ? /注册：2019–2025年3月/ : /Enrollment: 2019–March 2025/);
     assert.match(html, zh ? /2019–2024年12月/ : /2019–December 2024/);
     assert.doesNotMatch(html, /修订稿已提交|Revision submitted|小修|minor revision/i);
     const first = published.split("</li>")[0];
-    assert.match(first, zh ? /<em>已接收<\/em>/ : /<em>Accepted<\/em>/);
+    assert.match(first, zh ? /<em>待刊<\/em>/ : /<em>In press<\/em>/);
     assert.match(first, /Soil archaeal communities.*?Lars Ganzert.*?Rómulo Oses.*?Dirk Wagner.*?Applied Soil Ecology/s);
     assert.match(first, zh ? /独立一作 · 共同通讯/ : /Sole first author · co-corresponding author/);
+    assert.match(first, /107678.*?DOI 10\.1016\/j\.apsoil\.2026\.107678/s);
+    assert.doesNotMatch(first, /href="https:\/\/doi\.org\/10\.1016\/j\.apsoil\.2026\.107678"|<span>2026<\/span>/);
+    assert.match(first, /1\.4%.*13\.1%/s);
+    assert.doesNotMatch(manuscripts, /<span>2026<\/span>/);
     const metagenomic = manuscripts.slice(manuscripts.indexOf("Regional differentiation"));
     assert.match(metagenomic, /Sizhong Yang.*?Thomas Friedl.*?Rómulo Oses.*?Dirk Wagner/);
     assert.doesNotMatch(metagenomic, /Lars Ganzert/);
@@ -75,7 +79,7 @@ for (const locale of ["zh", "en"]) {
     assert.match(published, /Chenyi Mao.*?<strong>Xiuling Wang<\/strong>/);
     assert.match(published, /Zhong-Ping Tian.*?<strong>Xiu-Ling Wang<\/strong>.*?Xiao-Yi Zhao.*?Li Zhuang/);
     assert.match(published, zh ? /独立一作 · 共同通讯/ : /Sole first author · co-corresponding author/);
-    assert.match(published, zh ? /<b>一作<\/b>/ : /<b>First author<\/b>/);
+    assert.match(published, zh ? /<b>共同一作<\/b>/ : /<b>Co-first author<\/b>/);
     assert.match(published, zh ? /<b>二作<\/b>/ : /Second author/);
     assert.match(published, /href="https:\/\/link.springer.com\/article\/10.1186\/s12866-026-05436-3"/);
     assert.match(published, /BMC Microbiology · 26 · 888/);
@@ -84,6 +88,8 @@ for (const locale of ["zh", "en"]) {
     assert.match(published, /Rhizosphere · 39 · 101421/);
     assert.doesNotMatch(html, /authors\.elsevier\.com/);
     assert.equal((published.match(/<details class="journal-metrics">/g) ?? []).length, 8);
+    assert.equal((published.match(/<details class="publication-bibtex">/g) ?? []).length, 8);
+    assert.doesNotMatch(manuscripts, /publication-bibtex/);
     assert.doesNotMatch(published, /<details[^>]*\bopen(?:[ =>])/);
     assert.match(published, /JCR 2025 · IF 3\.9 · Q1/);
     assert.match(published, /IF 8\.0 · Q1/);
@@ -95,6 +101,8 @@ for (const locale of ["zh", "en"]) {
     assert.doesNotMatch(html, /class="photo-note"/);
     assert.match(html, /href="#main-content"/);
     assert.match(html, /ORCID.*Google Scholar.*LinkedIn.*ResearchGate.*GitHub/s);
+    assert.match(html, /© 2026–2027 Xiuling Wang/);
+    assert.match(html, /href="\/publications\.bib"/);
     assert.match(html, /href="\/en\/"/);
     assert.match(html, /href="\/"[^>]*lang="zh-CN"/);
   });

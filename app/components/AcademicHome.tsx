@@ -10,8 +10,10 @@ import {
   Microscope,
 } from "lucide-react";
 import { archiveDoi, chileStudies, selectedWork } from "../../content/selected-work";
+import { formatBibtexEntry } from "../../content/bibtex";
 import publicationRecords from "../../content/publications.json";
 import siteMeta from "../../content/site-meta.json";
+import { researcherProfiles } from "../../content/structured-data";
 import SoilDnaWorkflow from "./SoilDnaWorkflow";
 
 type Locale = "zh" | "en";
@@ -23,6 +25,8 @@ type Publication = {
   roleEn: string;
   statusZh?: string;
   statusEn?: string;
+  articleNumber?: string;
+  doi?: string;
   title: string;
   authors: string[];
   journal: string;
@@ -35,12 +39,15 @@ type Publication = {
 
 const publications: Publication[] = publicationRecords;
 const publishedPapers = publications.filter((p) => !p.statusZh);
-const acceptedPapers = publications.filter((p) => p.statusEn === "Accepted");
-const reviewedPapers = [...acceptedPapers, ...publishedPapers];
-const manuscripts = publications.filter((p) => p.statusEn && p.statusEn !== "Accepted");
+const inPressPapers = publications.filter((p) => p.statusEn === "In press");
+const reviewedPapers = [...inPressPapers, ...publishedPapers];
+const manuscripts = publications.filter((p) => p.statusEn && p.statusEn !== "In press");
 const leadPaperCount = reviewedPapers.filter((p) => /\b(first|corresponding) author\b/i.test(p.roleEn)).length;
+const firstAuthorCount = reviewedPapers.filter((p) => /\bfirst author\b/i.test(p.roleEn)).length;
+const sharedFirstCount = reviewedPapers.filter((p) => /co-first author/i.test(p.roleEn)).length;
 const earthShapePaper = publishedPapers.find((p) => p.href.endsWith("/10.1016/j.scitotenv.2024.173846"));
 const metagenomicPaper = publications.find((p) => p.href.endsWith("/journal/40793"));
+const ferulaWork = selectedWork.find((work) => work.id === "rhizosphere");
 const updatedDate = siteMeta.updatedDate.replaceAll("-", ".");
 
 const scientificNames = /\b(Pseudomonas araucana|Lonicera japonica|Hypsizygus marmoreus|Volvariella volvacea|Ferula)\b/g;
@@ -70,7 +77,7 @@ const copy = {
       ["专业背景", "微生物学博士研究 · 生态学理学硕士 · 地理科学理学学士"],
       ["国际项目", "DFG EarthShape · 德国—智利"],
       ["工作语言", "中文（母语）· 英语"],
-      ["发表记录", `已发表 ${publishedPapers.length} 篇，已接收 ${acceptedPapers.length} 篇，其中 ${leadPaperCount} 篇为第一、共同第一或通讯作者`],
+      ["发表记录", `已发表 ${publishedPapers.length} 篇，待刊 ${inPressPapers.length} 篇。第一或通讯作者共 ${leadPaperCount} 篇，其中第一作者 ${firstAuthorCount} 篇（含共同一作 ${sharedFirstCount} 篇）。`],
     ],
     project: "代表研究",
     projectTitle: "智利土壤细菌群落如何随深度变化？",
@@ -79,12 +86,13 @@ const copy = {
     projectContribution: "独立一作。负责分子实验与群落分析，针对低生物量土样小幅调整了既有 DNA 提取流程，获得了足够用于后续分析的 DNA。",
     projectLink: "GFZ 项目介绍",
     openScience: "开放科研",
-    openIntro: "智利土壤研究的分析代码、原始测序数据和补充材料。细菌与古菌分析共用一套扩增子数据。",
-    archive: "图表与附录 · Zenodo",
+    openIntro: "代表研究的公开分析代码、原始测序数据和补充材料。智利土壤细菌与古菌分析共用一套扩增子数据。",
+    archive: "附表、数据与实验方案 · Zenodo",
     archiveDescription: "智利土壤研究补充材料",
     code: "分析代码",
     data: "原始数据",
     publications: "学术成果",
+    bibtexFile: "下载 BibTeX（.bib）",
     background: "教育与研究经历",
     education: "教育经历",
     experience: "研究经历",
@@ -94,7 +102,7 @@ const copy = {
     contactText: "科研合作与交流",
     contactIntro: "欢迎交流深层土壤、根际微生物及土壤碳循环相关的研究。可共同开展低生物量样品分析、微生物群落比较和宏基因组数据的生态解读。",
     updated: `网站更新：${updatedDate}`,
-    rights: "© 2026 Xiuling Wang",
+    rights: "© 2026–2027 Xiuling Wang",
   },
   en: {
     nav: { profile: "About", publications: "Publications", background: "Experience", contact: "Contact" },
@@ -117,7 +125,7 @@ const copy = {
       ["Background", "Doctoral studies in Microbiology · MSc in Ecology · BSc in Geographical Sciences"],
       ["International project", "DFG EarthShape · Germany–Chile"],
       ["Languages", "Chinese (native) · English"],
-      ["Publications", `${publishedPapers.length} published, ${acceptedPapers.length} accepted; ${leadPaperCount} as first, co-first or corresponding author`],
+      ["Publications", `${publishedPapers.length} published, ${inPressPapers.length} in press. First or corresponding author on ${leadPaperCount} papers, including ${firstAuthorCount} first-author papers (${sharedFirstCount} shared).`],
     ],
     project: "Selected Research",
     projectTitle: "How do bacterial communities change with soil depth in Chile?",
@@ -126,12 +134,13 @@ const copy = {
     projectContribution: "As sole first author, I carried out the molecular work and community analyses. Small adjustments to an existing extraction protocol yielded enough DNA from low-biomass soils for further analysis.",
     projectLink: "Project at GFZ",
     openScience: "Open Science",
-    openIntro: "Analysis code, raw sequence data and supplementary materials from Chilean soils. The bacterial and archaeal analyses share one amplicon dataset.",
-    archive: "Figures & appendices · Zenodo",
+    openIntro: "Public analysis code, raw sequence data and supplementary materials. The Chilean bacterial and archaeal analyses share one amplicon dataset.",
+    archive: "Tables, data and protocol · Zenodo",
     archiveDescription: "Supplementary materials",
     code: "Analysis code",
     data: "Raw data",
     publications: "Publications",
+    bibtexFile: "Download BibTeX (.bib)",
     background: "Background",
     education: "Education",
     experience: "Research Experience",
@@ -141,7 +150,7 @@ const copy = {
     contactText: "Collaboration & research exchanges",
     contactIntro: "I welcome projects on deep soils, rhizosphere microbiomes and soil carbon cycling. I can contribute to low-biomass sample analysis, microbial community comparisons and the ecological interpretation of metagenomic data.",
     updated: `Website updated: ${updatedDate}`,
-    rights: "© 2026 Xiuling Wang",
+    rights: "© 2026–2027 Xiuling Wang",
   },
 } as const;
 
@@ -180,23 +189,21 @@ const skills = [
   },
 ];
 
-const profiles = [
-  { label: "ORCID", href: "https://orcid.org/0000-0002-8006-7162" },
-  { label: "Google Scholar", href: "https://scholar.google.com/citations?user=aKF3abwAAAAJ&hl=en" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/xiuling-wang-001ab718b/" },
-  { label: "ResearchGate", href: "https://www.researchgate.net/profile/Xiuling-Wang" },
-  { label: "GitHub", href: "https://github.com/Xiuling-Wang" },
-];
+const profiles = researcherProfiles;
 
 function ResearchLink({ href, children }: { href: string; children: React.ReactNode }) {
   return <a href={href} target="_blank" rel="noopener noreferrer">{children} <ExternalLink size={15} aria-hidden="true" /></a>;
 }
 
 function ResourceLinks({ study, locale }: { study: keyof typeof chileStudies; locale: Locale }) {
-  const { code, accession } = chileStudies[study];
+  const resources = chileStudies[study];
+  const { code, accession } = resources;
   const t = copy[locale];
   return <>
     <ResearchLink href={code}>{t.code}</ResearchLink>
+    {"figureGuide" in resources && <ResearchLink href={resources.figureGuide}>
+      {study === "archaea" ? (locale === "zh" ? "论文绘图代码" : "Figure scripts") : (locale === "zh" ? "绘图数据与代码" : "Figure data and code")}
+    </ResearchLink>}
     <ResearchLink href={`https://www.ebi.ac.uk/ena/browser/view/${accession}`}>{t.data} · {accession}</ResearchLink>
   </>;
 }
@@ -346,7 +353,7 @@ function SkillCard({ skill, locale }: { skill: (typeof skills)[number]; locale: 
 function PublicationCard({ publication: p, index, locale }: { publication: Publication; index: number; locale: Locale }) {
   const isZh = locale === "zh";
   const isPublished = !p.statusEn;
-  const isManuscript = !isPublished && p.statusEn !== "Accepted";
+  const isManuscript = !isPublished && p.statusEn !== "In press";
   const isArchaealStudy = p.journal === "Applied Soil Ecology";
   return (
     <li id={isArchaealStudy ? "archaea" : undefined} className={isManuscript ? "publication-manuscript" : undefined}>
@@ -354,7 +361,7 @@ function PublicationCard({ publication: p, index, locale }: { publication: Publi
         <span className="publication-count">{String(index + 1).padStart(2, "0")}</span>
         <div className="publication-main">
           <div className="publication-topline">
-            <span>{isZh ? p.yearZh : p.yearEn}</span>
+            {isPublished && <span>{isZh ? p.yearZh : p.yearEn}</span>}
             <b>{isZh ? p.roleZh : p.roleEn}</b>
             {!isPublished && <em>{isZh ? p.statusZh : p.statusEn}</em>}
           </div>
@@ -365,16 +372,27 @@ function PublicationCard({ publication: p, index, locale }: { publication: Publi
           <p className="publication-journal">{isPublished ? p.journal : <>
             {p.statusEn === "In preparation" ? (isZh ? "拟投稿期刊：" : "Target journal: ") : (isZh ? "期刊：" : "Journal: ")}
             <a href={p.href} target="_blank" rel="noopener noreferrer">{p.journal}</a>
+            {p.articleNumber && ` · ${p.articleNumber}`}
           </>}</p>
+          {p.doi && !isPublished && <p className="publication-doi">{"DOI " + p.doi}</p>}
+          {isArchaealStudy && <p className="publication-finding">{isZh
+            ? "两类 DNA 反映的古菌群落在四个样地间呈现相似的分布格局。在森林样地 40–60 cm 的土层中，古菌占原核生物序列的平均比例在胞内 DNA 中为 1.4%，在胞外 DNA 中为 13.1%。"
+            : "The two DNA pools showed similar patterns in archaeal community composition across four sites. In forest soil at 40–60 cm, archaea accounted for an average of 1.4% of prokaryotic sequences in intracellular DNA and 13.1% in extracellular DNA."}</p>}
           {isArchaealStudy && <div className="resource-links"><ResourceLinks study="archaea" locale={locale} /></div>}
           {!isManuscript && (
-            <details className="journal-metrics">
-              <summary>{isZh ? "期刊指标与分区" : "Journal metrics & rankings"}</summary>
-              <div className="publication-details">
-                <strong>{isZh ? p.metricZh : p.metricEn}</strong>
-                <strong className="publication-ranking-xinrui">{isZh ? p.xinruiZh : p.xinruiEn}</strong>
-              </div>
-            </details>
+            <>
+              <details className="journal-metrics">
+                <summary>{isZh ? "期刊指标与分区" : "Journal metrics & rankings"}</summary>
+                <div className="publication-details">
+                  <strong>{isZh ? p.metricZh : p.metricEn}</strong>
+                  <strong className="publication-ranking-xinrui">{isZh ? p.xinruiZh : p.xinruiEn}</strong>
+                </div>
+              </details>
+              <details className="publication-bibtex">
+                <summary>BibTeX</summary>
+                <pre className="bibtex-code"><code>{formatBibtexEntry(p)}</code></pre>
+              </details>
+            </>
           )}
         </div>
       </article>
@@ -510,7 +528,9 @@ export default function AcademicHome({ locale }: { locale: Locale }) {
               </p>}
               <div className="resource-links">
                 {"paper" in work && <ResearchLink href={work.paper}>{work.journal}</ResearchLink>}
-                {"data" in work && <ResearchLink href={work.data}>{t.data} · PRJNA1404232</ResearchLink>}
+                {"companionPaper" in work && <ResearchLink href={work.companionPaper}>{work.companionLabel[locale]}</ResearchLink>}
+                {"code" in work && <ResearchLink href={work.code}>{t.code}</ResearchLink>}
+                {"data" in work && <ResearchLink href={work.data}>{t.data} · {work.accession}</ResearchLink>}
                 {work.id === "metagenomics" && <ResourceLinks study="metagenomics" locale={locale} />}
               </div>
             </div>
@@ -521,8 +541,9 @@ export default function AcademicHome({ locale }: { locale: Locale }) {
       <section className="publications section" id="publications">
         <div className="section-heading publication-heading">
           <div className="section-title"><span>03</span><h2>{t.publications}</h2></div>
+          <a className="text-link bibtex-download" href="/publications.bib" download="Xiuling_Wang_Publications.bib">{t.bibtexFile} <Download size={15} aria-hidden="true" /></a>
         </div>
-        <ol className="publication-list" aria-label={isZh ? "已发表及已接收论文" : "Published and accepted papers"}>
+        <ol className="publication-list" aria-label={isZh ? "已发表及待刊论文" : "Published and in-press articles"}>
           {reviewedPapers.map((publication, index) => <PublicationCard key={publication.title} publication={publication} index={index} locale={locale} />)}
         </ol>
         <h3 className="ongoing-heading" id="ongoing-work">{isZh ? "进行中的稿件" : "Manuscripts in Progress"}</h3>
@@ -543,6 +564,15 @@ export default function AcademicHome({ locale }: { locale: Locale }) {
               <div className="resource-links"><ResourceLinks study={study} locale={locale} /></div>
             </article>
           ))}
+          {ferulaWork && "code" in ferulaWork && "data" in ferulaWork && (
+            <article>
+              <h3><a href="#rhizosphere">{isZh ? "新疆阿魏根际真菌" : "Wild Ferula rhizosphere fungi"}</a></h3>
+              <div className="resource-links">
+                <ResearchLink href={ferulaWork.code}>{t.code}</ResearchLink>
+                <ResearchLink href={ferulaWork.data}>{t.data} · {ferulaWork.accession}</ResearchLink>
+              </div>
+            </article>
+          )}
           <article>
             <h3>{t.archiveDescription}</h3>
             <div className="resource-links"><ResearchLink href={archiveDoi}>{t.archive}</ResearchLink></div>
@@ -555,7 +585,7 @@ export default function AcademicHome({ locale }: { locale: Locale }) {
         <div className="timeline-grid">
           <div>
             <p className="timeline-label">{t.education}</p>
-            <article><time>{isZh ? "注册：2019–2025年3月" : "Enrollment: 2019–March 2025"}</time><div><h3>{isZh ? "微生物学博士研究" : "Doctoral research in Microbiology"}</h3><p>{isZh ? "波茨坦大学 · 博士论文进行中。" : "University of Potsdam · doctoral dissertation in progress."}</p><p>{isZh ? "拟获学位：自然科学博士（Dr. rer. nat.）；导师：Dirk Wagner 教授。" : "Degree sought: Dr. rer. nat. · Supervisor: Prof. Dirk Wagner."}</p></div></article>
+            <article><time>{isZh ? "注册：2019–2025年3月" : "Enrollment: 2019–March 2025"}</time><div><h3>{isZh ? "微生物学博士研究" : "Doctoral research in Microbiology"}</h3><p>{isZh ? "波茨坦大学 · 博士论文全稿已交导师审阅。" : "University of Potsdam · full dissertation draft under supervisor review."}</p><p>{isZh ? "拟获学位：自然科学博士（Dr. rer. nat.）；导师：Dirk Wagner 教授。" : "Degree sought: Dr. rer. nat. · Supervisor: Prof. Dirk Wagner."}</p></div></article>
             <article><time>2016–2019</time><div><h3>{isZh ? "生态学硕士" : "MSc in Ecology"}</h3><p>{isZh ? "石河子大学 · 微生物生态" : "Shihezi University · microbial ecology"}</p></div></article>
             <article><time>2011–2015</time><div><h3>{isZh ? "地理科学理学学士" : "BSc in Geographical Sciences"}</h3><p>{isZh ? "郑州师范学院" : "Zhengzhou Normal University"}</p></div></article>
           </div>

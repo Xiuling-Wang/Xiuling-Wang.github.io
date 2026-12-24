@@ -21,10 +21,12 @@ DATE = META['cvVersion']
 SITE = META['siteUrl']
 DATA = json.loads((ROOT/'content/publications.json').read_text())
 PUBS = [p for p in DATA if not p.get('statusEn')]
-ACCEPTED = [p for p in DATA if p.get('statusEn') == 'Accepted']
-REVIEWED = ACCEPTED + PUBS
-MS = [p for p in DATA if p.get('statusEn') and p['statusEn'] != 'Accepted']
+IN_PRESS = [p for p in DATA if p.get('statusEn') == 'In press']
+REVIEWED = IN_PRESS + PUBS
+MS = [p for p in DATA if p.get('statusEn') and p['statusEn'] != 'In press']
 LEAD = sum(bool(re.search(r'\b(first|corresponding) author\b',p['roleEn'],re.I)) for p in REVIEWED)
+FIRST = sum(bool(re.search(r'\bfirst author\b',p['roleEn'],re.I)) for p in REVIEWED)
+SHARED_FIRST = sum('co-first author' in p['roleEn'].lower() for p in REVIEWED)
 def node(expr,*opts):
     return json.loads(subprocess.check_output(['node','--input-type=module','-e',expr,*opts], cwd=ROOT))
 LINKS = node("""import {chileStudies,archiveDoi,selectedWork} from './content/selected-work.ts';
@@ -171,20 +173,20 @@ def make(zh):
         c.restoreState()
     else:umbel(c,R-131,22,.45)
     round_cut(c,L,158,A,31,6,19,WASH)
-    line(t(f'已发表 {len(PUBS)} 篇，已接收 {len(ACCEPTED)} 篇，其中 {LEAD} 篇为第一、共同第一或通讯作者。',
-           f'{len(PUBS)} published, {len(ACCEPTED)} accepted; {LEAD} as first, co-first or corresponding author.'),L+13,178,10.7,'SansB',FOREST)
+    line(t(f'已发表 {len(PUBS)} 篇，待刊 {len(IN_PRESS)} 篇。第一或通讯作者共 {LEAD} 篇，其中第一作者 {FIRST} 篇（含共同一作 {SHARED_FIRST} 篇）。',
+           f'{len(PUBS)} published, {len(IN_PRESS)} in press. First or corresponding author on {LEAD}, including {FIRST} first-author papers ({SHARED_FIRST} shared).'),L+13,178,10.7,'SansB',FOREST)
     section(t('代表研究与贡献','Selected research contributions'),221)
     chile=next(p for p in PUBS if 'scitotenv' in p['href'])
     meta=next(p for p in MS if p['journal']=='Environmental Microbiome')
     highlights=[
-        (t('智利土壤细菌的垂直分异','Bacterial communities along Chilean soil profiles'),
-         'Sci. Total Environ.  ·  2024',chile['href'],
-         t('在智利从干旱到湿润的气候梯度上，胞内 DNA 比胞外 DNA 更清晰地揭示了细菌群落的垂直分异。<br/>作为独立一作，负责分子实验与群落分析，并针对低生物量土样小幅调整了 DNA 提取流程。',
-           'Across Chile’s climate gradient, bacterial communities varied more with depth in intracellular DNA profiles than in extracellular DNA profiles. I adapted the protocol for low-biomass soils and performed the molecular experiments and community analyses.')),
+        (t('智利干旱至湿润梯度上的土壤微生物','Soil microbes along Chile’s aridity gradient'),
+         'Sci. Total Environ. 2024  /  Appl. Soil Ecol. '+t('待刊','in press'),chile['href'],
+         t('与胞外 DNA 相比，胞内 DNA 更清楚地反映了细菌群落随深度的变化。森林样地 40–60 cm 土层中，古菌占原核生物序列的比例在胞内 DNA 中为 1.4%，在胞外 DNA 中为 13.1%。两篇均为独立一作，负责分子实验和群落分析。',
+           'Bacterial depth patterns were stronger in intracellular than extracellular DNA. In forest soil at 40–60 cm,<br/>archaea made up 1.4% of prokaryotic sequences in intracellular DNA and 13.1% in extracellular DNA.<br/>As first author on both papers, I conducted the molecular work and community analyses.')),
         (t('土壤微生物的资源利用潜力','Resource-use potential in Chilean soils'),
          'Environmental Microbiome  ·  '+t(meta['statusZh'],meta['statusEn'].lower()),site+'#metagenomics',
-         t('比较智利海岸山脉不同样地和土层的功能基因组成，分析目标基因在基因组中的邻近区域。<br/>用 R 开展下游统计分析，主导生态解释与论文写作；上游生物信息分析由合作者完成。',
-           'I used R to compare functional gene profiles across sites and depths and examined the genomic context of selected genes. I led the downstream analysis, ecological interpretation and writing. Collaborators handled upstream bioinformatics.')),
+         t('三个样地的 9 份表土样品中，样地差异解释了功能基因组成（KO）变异的 50.6%。我用 R 分析了 15 份宏基因组，比较功能基因及其携带者，主导生态解释和写作。合作者处理原始序列并重建基因组。',
+           'Across nine topsoil samples from three sites, site explained 50.6% of the variation in KEGG Orthology profiles. I analysed 15 metagenomes in R, interpreted the results and led the writing. Collaborators processed the reads and reconstructed the genomes.')),
         (t('新疆野生阿魏根际真菌','Rhizosphere fungi in northern Xinjiang'),
          'Rhizosphere  ·  2026',LINKS['work'][0]['paper'],
          t('四种阿魏及其原生样地的组合解释了根际真菌群落组成变异的 36.9%，同一植株下的土层差异<br/>解释了 6.1%。作为独立一作、共同通讯作者，参与研究设计，负责数据分析、制图和初稿写作。',
@@ -198,7 +200,13 @@ def make(zh):
         line(f'0{i+1}',L,y,11,'BookI',CLAY)
         x=line(title,L+26,y,12.3,'BookB',INK,link=url)
         assert x+5+tw(cite,'Sans',9.1)<R,(title,x)
-        line(cite,R,y,9.1,'Sans',CLAY,True,url)
+        if i==0:
+            paper,second=cite.split('  /  ')
+            edge=R-tw(second,'Sans',9.1)
+            line(paper+'  /  ',edge,y,9.1,'Sans',CLAY,True,url)
+            line(second,R,y,9.1,'Sans',CLAY,True,site+'#archaea')
+        else:
+            line(cite,R,y,9.1,'Sans',CLAY,True,url)
         end=para(body,L+26,y+6,A-26,10.55,14.15)
         assert end<=y+62,(title,end-y)
     rule(526)
@@ -213,8 +221,8 @@ def make(zh):
     pair(L,t('教育背景','Education'),[
       (t('注册时间：2019 年至 2025 年 3 月','Enrolment: 2019 to March 2025'),
        t('微生物学博士研究 · 波茨坦大学','Doctoral research in Microbiology'),
-       t('理学院生物化学与生物学研究所<br/>拟获学位：Dr. rer. nat.，博士论文进行中。',
-         'University of Potsdam, Faculty of Science<br/>Institute of Biochemistry and Biology<br/>Dissertation in progress (Dr. rer. nat.).')),
+       t('理学院生物化学与生物学研究所<br/>拟获学位：Dr. rer. nat.，博士论文全稿已交导师审阅。',
+         'University of Potsdam, Faculty of Science<br/>Institute of Biochemistry and Biology<br/>Degree sought: Dr. rer. nat.<br/>Full draft under supervisor review.')),
       ('2016 - 2019',t('生态学硕士','MSc in Ecology'),t('石河子大学','Shihezi University')),
       ('2011 - 2015',t('地理科学理学学士','BSc in Geographical Sciences'),t('郑州师范学院','Zhengzhou Normal University'))])
     pair(x2,t('研究经历','Research experience'),[
@@ -226,22 +234,22 @@ def make(zh):
       ('2018 - 2019',t('科研实习','Research intern'),t('上海市农业科学院食用菌研究所','Institute of Edible Fungi, Shanghai Academy of Agricultural Sciences'))])
     endpage(1)
 
-    header(2,t('学术成果     /     同行评议','RESEARCH OUTPUT     /     PEER REVIEWED'),t('已发表及已接收论文','Published and accepted papers'))
+    header(2,t('学术成果     /     同行评议','RESEARCH OUTPUT     /     PEER REVIEWED'),t('已发表及待刊论文','Published and in-press articles'))
     def reference(p,y,draw):
         x=L+55; w=R-x
         title=article_title(p['title']).replace("rhizosphere of four <i>Ferula</i> species", "rhizosphere of<br/>four <i>Ferula</i> species").replace("habitats in northern Xinjiang", "habitats<br/>in northern Xinjiang")
-        accepted=p.get('statusEn')=='Accepted'
-        end=para(title,x,y,w,11.9,14.8,'BookB',INK,draw,None if accepted else p['href'])
+        in_press=p.get('statusEn')=='In press'
+        end=para(title,x,y,w,11.9,14.8,'BookB',INK,draw,None if in_press else p['href'])
         end=para(author_line(p['authors']),x,end+4,w,9.4,12.4,'Sans',MUTED,draw)
-        if accepted:
-            citation='<i>'+escape(p['journal'])+'</i> · <b>'+p['status'+t('Zh','En')]+'</b>'
+        if in_press:
+            citation='<i>'+escape(p['journal'])+'</i> '+p['articleNumber']+' · DOI '+p['doi']
         else:
             journal,vol,article=p['journal'].split(' · ')
             citation='<i>'+escape(journal)+'</i> '+vol+', '+article
         label=citation+'   /   <b>'+p['role'+t('Zh','En')]+'</b>'
-        end=para(label,x,end+3,w,9.6,12.6,'Sans',FOREST,draw,p['href'] if accepted else None)
+        end=para(label,x,end+3,w,9.6,12.6,'Sans',FOREST,draw,site+'#archaea' if in_press else None)
         if draw:
-            line(p['yearEn'],L,y+12,14.5,'Book',CLAY)
+            line(p['status'+t('Zh','En')] if in_press else p['yearEn'],L,y+12,11 if in_press else 14.5,'Book',CLAY)
             jcr=re.search(r'JCR (\d+)',p['metricEn'])[1]
             q=re.search(r'\bQ[1-4]\b',p['metricEn'])[0]
             line('JCR '+jcr,L,y+29,8.35,'Sans',MUTED)
@@ -281,16 +289,16 @@ def make(zh):
         return y
     y=table([
         (t('统计与编程','Statistics & R'),t('自 2021 年起使用 R，以 tidyverse 和 ggplot2 整理数据与制图，<br/>开展多变量统计、群落与网络分析。','R since 2021: data management and plotting with tidyverse and ggplot2; multivariate statistics, community and network analysis.')),
-        (t('分子实验','Molecular methods'),t('低生物量土壤 DNA 提取，胞内与胞外 DNA 分离，PCR、qPCR 和文库制备。','Low-biomass soil DNA extraction, separation of intracellular and extracellular DNA, PCR, qPCR and library preparation.')),
-        (t('测序数据','Sequence analysis'),t('用 DADA2 处理 ITS1 原始数据，分析 16S 与 ITS 群落数据；<br/>开展宏基因组分类与功能的下游分析。','DADA2 for ITS1 reads, 16S and ITS community analysis, downstream taxonomic and functional analysis of metagenomes.')),
+        (t('分子实验','Molecular methods'),t('针对低生物量土样调整 DNA 提取流程，分离胞内与胞外 DNA，<br/>开展 PCR、qPCR 和文库制备。','Adapted DNA extraction for low-biomass soils. Separated intracellular and extracellular DNA and performed PCR, qPCR and library preparation.')),
+        (t('测序数据','Sequence analysis'),t('用 DADA2 处理 ITS1 原始读段，分析 16S 和 ITS 扩增子数据，<br/>开展宏基因组分类与功能的下游分析。','DADA2 for raw ITS1 reads, 16S and ITS metabarcoding, and downstream taxonomic and functional analysis of metagenomes.')),
         (t('可复现研究','Reproducibility'),t('维护可复现的数据分析与绘图流程，使用 AI 辅助编程和调试。','Reproducible R workflows and AI-assisted coding and debugging.')),
         (t('语言与兴趣','Languages & interests'),t('中文（母语）、英语（CET-6，科研交流）；徒步、羽毛球。','Chinese (native) and English (research communication). Hiking and badminton.'))
         ],t(98,122),y)
     y+=23
     section(t('开放科研','Open science'),y)
     y+=20
-    line(t('德国与智利合作项目 EarthShape BIOSOILS   /   个人参与：2019 年 10 月至 2024 年 12 月',
-           'EarthShape BIOSOILS  ·  Germany and Chile   /   My involvement: October 2019 to December 2024'),L,y,9.8,'Sans',MUTED)
+    line(t('公开代码、原始数据与补充材料   /   EarthShape 个人参与：2019 年 10 月至 2024 年 12 月',
+           'Public code, sequence data & supplements   /   EarthShape involvement: October 2019 to December 2024'),L,y,9.8,'Sans',MUTED)
     y+=22
     def urlrow(label,links,y):
         line(label,L,y,10,'SansB',FOREST)
@@ -302,8 +310,12 @@ def make(zh):
         t(['土壤细菌','土壤古菌','土壤宏基因组'],['Soil bacteria','Soil archaea','Soil metagenomics']),['bacteria','archaea','metagenomics'])],y)
     urlrow(t('原始数据','ENA data'),[(prefix+LINKS[key]['accession'],'https://www.ebi.ac.uk/ena/browser/view/'+LINKS[key]['accession']) for prefix,key in
         [(t('细菌与古菌 · ','Amplicons · '),'bacteria'),(t('宏基因组 · ','Metagenomes · '),'metagenomics')]],y+19)
-    urlrow(t('图表与附录','Figures & appendices'),[('Zenodo   /   '+LINKS['archive'].split('doi.org/')[-1],LINKS['archive'])],y+38)
-    y+=70
+    urlrow(t('附表、数据与方案','Tables & data'),[('Zenodo   /   '+LINKS['archive'].split('doi.org/')[-1],LINKS['archive'])],y+38)
+    urlrow(t('论文图源','Figure sources'),[(t('古菌绘图代码','Archaeal figure scripts'),LINKS['archaea']['figureGuide']),
+        (t('宏基因组绘图数据与代码','Metagenomic data and code'),LINKS['metagenomics']['figureGuide'])],y+57)
+    urlrow(t('阿魏根际真菌','Ferula rhizosphere'),[(t('分析与绘图代码','GitHub R scripts'),LINKS['work'][0]['code']),
+        (t('原始数据 · CRA015212','GSA · CRA015212'),LINKS['work'][0]['data'])],y+76)
+    y+=108
     section(t('博士研究指导','Doctoral advisers'),y)
     y=table([(t('导师','Supervisor'),'Dirk Wagner · GFZ / University of Potsdam'),
              (t('第二导师','Second supervisor'),'Thomas Friedl · University of Göttingen'),

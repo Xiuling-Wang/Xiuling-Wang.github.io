@@ -14,6 +14,7 @@ for (const [language, page] of [["ZH", "index.html"], ["EN", "en/index.html"]]) 
     assert.equal(source.subarray(0, 5).toString(), "%PDF-");
     assert.ok(source.length > 50_000);
     assert.deepEqual(exported, source);
+    assert.deepEqual(await readFile(new URL(`../docs/cv/Xiuling_Wang_CV_${language}.pdf`, import.meta.url)), source);
     assert.ok(html.includes(`href="/cv/${filename}"`));
     assert.deepEqual(await readFile(new URL(`../public/cv/Xiuling_Wang_CV_${language}.pdf`, import.meta.url)), source);
     const otherLanguage = language === "ZH" ? "EN" : "ZH";

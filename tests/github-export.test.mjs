@@ -14,7 +14,8 @@ test("GitHub Pages export is framework-free static HTML", async () => {
   ]);
 
   for (const html of [zh, en]) {
-    assert.doesNotMatch(html, /<script\b/i);
+    assert.doesNotMatch(html, /<script\b(?![^>]*\btype=["']application\/ld\+json["'])/i);
+    assert.match(html, /<script type="application\/ld\+json">/i);
     assert.doesNotMatch(html, /modulepreload/i);
     assert.doesNotMatch(html, /__VINEXT|__RSC/i);
     assert.match(html, /href="#profile"/);

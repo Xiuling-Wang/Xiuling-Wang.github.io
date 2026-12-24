@@ -521,22 +521,32 @@ body:has(.section:target, .section :target) .language-switch .language-home { di
 
 /* Bibliography: journal and ranking disclosure sit in the outer margin on wide pages. */
 .publications { background: var(--paper); }
-.publication-heading { margin-bottom: 32px; grid-template-columns: 1fr; }
+.publication-heading { margin-bottom: 32px; grid-template-columns: 1fr auto; align-items: center; }
+.publication-heading .bibtex-download { margin-top: 0; justify-self: end; }
+@media (max-width: 639px) {
+  .publication-heading { grid-template-columns: 1fr; }
+  .publication-heading .bibtex-download { justify-self: start; }
+}
 .publication-list { margin-block: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .publication-card { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 16px; padding: 28px 0; border-bottom: 1px solid var(--line); }
 .publication-count { color: var(--umber); font: italic 1.25rem/1.25 var(--serif-en); }
 .publication-topline { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; color: var(--forest); font-size: var(--fs-label); font-weight: 600; line-height: 1.6; }
-.publication-topline b { padding-left: 12px; border-left: 1px solid #b5c1ae; font-weight: 600; }
+.publication-topline span + b { padding-left: 12px; border-left: 1px solid #b5c1ae; font-weight: 600; }
 .publication-topline em { padding: 3px 12px; border-radius: var(--r-pill); background: #f6e7d6; color: var(--umber); font-style: normal; }
 .publication-card h3 { margin: 10px 0; font: 600 clamp(1.375rem, 1.65vw, 1.55rem)/1.36 var(--serif-en); letter-spacing: -.012em; text-wrap: pretty; }
 .publication-card h3 a { display: block; }
-.publication-card h3 a:hover, .journal-metrics summary:hover { color: var(--terra); text-decoration: underline; text-underline-offset: 4px; }
+.publication-card h3 a:hover, .journal-metrics summary:hover, .publication-bibtex summary:hover { color: var(--terra); text-decoration: underline; text-underline-offset: 4px; }
 .publication-card h3 svg { display: inline; vertical-align: middle; color: var(--forest); }
 .publication-authors { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.8; }
 .publication-authors strong { color: var(--ink); }
 .publication-journal { margin: .75rem 0 0; color: var(--umber); font-size: 1.0625rem; line-height: 1.55; }
+.publication-doi, .publication-finding { color: var(--body); line-height: 1.6; margin: .65rem 0 0; }
+.publication-doi { font-size: 1rem; color: var(--forest-deep); overflow-wrap: anywhere; }
+.publication-finding { max-width: 68ch; font-size: 1.0625rem; }
 .publication-journal a { text-decoration: underline; text-underline-offset: .2em; }
-.journal-metrics summary { width: fit-content; min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--forest); font-size: 1rem; }
+.journal-metrics summary, .publication-bibtex summary { width: fit-content; min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--forest); font-size: 1rem; }
+.publication-bibtex { margin-top: .15rem; }
+.bibtex-code { margin: 4px 0 6px; padding: 14px 16px; border-radius: var(--r-sm); background: var(--paper-2); border: 1px solid var(--line); color: var(--ink); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .875rem; line-height: 1.55; overflow-x: auto; user-select: all; }
 .publication-details { display: grid; gap: .5rem; color: var(--forest-deep); background: var(--wash); border-radius: var(--r-sm); padding: 14px 16px; font-size: .9375rem; line-height: 1.6; }
 .publication-details strong { font-weight: 500; }
 .ongoing-heading { margin-block: 52px 22px; font-size: 1.875rem; }

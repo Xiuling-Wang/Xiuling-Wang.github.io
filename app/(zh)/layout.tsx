@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import siteMeta from "../../content/site-meta.json";
+import { buildPersonJsonLd, researcherProfiles } from "../../content/structured-data";
 import "../globals.css";
 
 const siteUrl = new URL(siteMeta.siteUrl);
@@ -40,6 +41,15 @@ export const metadata: Metadata = {
 export default function ChineseLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="zh-CN">
+      <head>
+        {researcherProfiles.map((profile) => (
+          <link key={profile.href} rel="me" href={profile.href} />
+        ))}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(buildPersonJsonLd("zh")) }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

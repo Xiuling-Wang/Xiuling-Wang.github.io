@@ -8,9 +8,10 @@
   "scripts": {
     "dev": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext dev",
     "build": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext build",
-    "export:github": "npm run build && node scripts/export-github-pages.mjs",
+    "bibtex": "node scripts/generate-bibtex.mjs",
+    "export:github": "npm run bibtex && npm run build && node scripts/export-github-pages.mjs",
     "start": "WRANGLER_LOG_PATH=.wrangler/wrangler.log vinext start",
-    "test": "npm run build && node scripts/export-github-pages.mjs && node --test tests/*.test.mjs",
+    "test": "npm run bibtex && npm run build && node scripts/export-github-pages.mjs && node --test tests/*.test.mjs",
     "lint": "eslint .",
     "qr": "node scripts/generate-qr.mjs"
   },

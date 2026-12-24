@@ -24,9 +24,10 @@ async function render(pathname) {
   const html = await response.text();
 
   // GitHub Pages serves static HTML only. Remove the vinext hydration/RSC
-  // scripts so they cannot intercept anchor navigation or alter scroll state.
+  // scripts so they cannot intercept anchor navigation or alter scroll state,
+  // while keeping static Schema.org JSON-LD blocks intact.
   return html
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+    .replace(/<script\b(?![^>]*\btype=["']application\/ld\+json["'])[^>]*>[\s\S]*?<\/script>/gi, "")
     .replace(/<link\b[^>]*\brel=["']modulepreload["'][^>]*>/gi, "");
 }
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import QRCode from "qrcode";
+import { buildBibtexArchive } from "../content/bibtex.ts";
 import siteMeta from "../content/site-meta.json" with { type: "json" };
 
 for (const [locale, page, cv] of [["zh", "index.html", "ZH"], ["en", "en/index.html", "EN"]]) {
@@ -12,7 +13,15 @@ for (const [locale, page, cv] of [["zh", "index.html", "ZH"], ["en", "en/index.h
     assert.ok(hero.includes(`href="/cv/Xiuling_Wang_CV_${cv}_${siteMeta.cvVersion}.pdf"`));
     assert.match(hero, /href="mailto:wang\.xiuling@outlook\.com"/);
     assert.match(hero, /class="hero-work-link" href="#project"/);
-    assert.doesNotMatch(html, /<script\b/i);
+    assert.doesNotMatch(html, /<script\b(?![^>]*\btype=["']application\/ld\+json["'])/i);
+    const jsonLdMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+    assert.ok(jsonLdMatch);
+    const person = JSON.parse(jsonLdMatch[1]);
+    assert.equal(person["@type"], "Person");
+    assert.equal(person.name, "Xiuling Wang");
+    assert.ok(Array.isArray(person.sameAs) && person.sameAs.includes("https://orcid.org/0000-0002-8006-7162"));
+    assert.ok(!JSON.stringify(person.alumniOf).includes("Potsdam"));
+    assert.equal((html.match(/<link rel="me" href="https:\/\//g) ?? []).length, 5);
     assert.match(html, /class="qr-toolbar"/);
     assert.match(html, /class="qr-modal"[^>]*popover="auto"/);
     assert.doesNotMatch(html, /qr-popover-backdrop|aria-modal="true"/);
@@ -47,9 +56,10 @@ for (const [locale, page, cv] of [["zh", "index.html", "ZH"], ["en", "en/index.h
     assert.match(projects, zh ? /低生物量土样小幅调整了既有 DNA 提取流程/ : /Small adjustments to an existing extraction protocol/);
     assert.match(projects, zh ? /个人参与：2019 年 10 月至 2024 年 12 月/ : /My involvement: October 2019–December 2024/);
     assert.doesNotMatch(html, /2018[–-]2025|项目周期|Project period|核心能力|Core Expertise/);
+    assert.match(projects, /50\.6%/);
     assert.match(projects, /36\.9%.*6\.1%/s);
     assert.match(projects, zh ? /提出研究构想，指导研究实施/ : /conceived and supervised the study/);
-    assert.match(projects, zh ? /Environmental Microbiome · 已投稿/ : /Environmental Microbiome · Submitted/);
+    assert.match(projects, zh ? /Environmental Microbiome · 修改中，准备重投/ : /Environmental Microbiome · Preparing for resubmission/);
     if (!zh) assert.match(projects, /<em>Ferula<\/em> species/);
   });
 
@@ -130,7 +140,19 @@ for (const [locale, page, cv] of [["zh", "index.html", "ZH"], ["en", "en/index.h
     }
     assert.equal((resources.match(/ena\/browser\/view\/PRJEB73502"/g) ?? []).length, 2);
     assert.match(resources, /ena\/browser\/view\/PRJEB123235"/);
+    assert.match(resources, /chile-soil-archaea\/tree\/ca60dfaa7b28dd70a98e46f73bb709c9e1163619\/journal_figures/);
+    assert.match(resources, /chile-soil-metagenomics\/tree\/39a5c526a52cd5c203a1252af4b3de91fbfffd52\/study_inputs/);
+    assert.match(resources, /Rhizosphere-fungal-communities-of-four-Ferula-species-in-their-native-habitats-in-northern-Xinjiang"/);
+    assert.match(resources, /ngdc\.cncb\.ac\.cn\/gsa\/browse\/CRA015212"/);
     assert.match(resources, /doi\.org\/10\.5281\/zenodo\.23192642"/);
+    assert.match(html, /doi\.org\/10\.1038\/s41598-018-22802-y"/);
     assert.match(html, /bioproject\/PRJNA1404232\//);
+    const [sourceBib, exportedBib] = await Promise.all([
+      readFile(new URL("../public/publications.bib", import.meta.url), "utf8"),
+      readFile(new URL("../docs/publications.bib", import.meta.url), "utf8"),
+    ]);
+    assert.equal(sourceBib, buildBibtexArchive());
+    assert.equal(exportedBib, sourceBib);
+    assert.equal((exportedBib.match(/^@article\{/gm) ?? []).length, 8);
   });
 }

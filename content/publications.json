@@ -1,11 +1,13 @@
 [
   {
-    "yearZh": "2026",
-    "yearEn": "2026",
+    "yearZh": "",
+    "yearEn": "",
     "roleZh": "独立一作 · 共同通讯",
     "roleEn": "Sole first author · co-corresponding author",
-    "statusZh": "已接收",
-    "statusEn": "Accepted",
+    "statusZh": "待刊",
+    "statusEn": "In press",
+    "articleNumber": "107678",
+    "doi": "10.1016/j.apsoil.2026.107678",
     "title": "Soil archaeal communities in intra- and extracellular DNA share broad regional patterns but diverge locally along the Chilean Coastal Cordillera",
     "authors": [
       "Xiuling Wang",
@@ -23,12 +25,12 @@
     "xinruiEn": "XinRui Ranking 2026 · Area: Agricultural and Forestry Science T2 (Top) · Category: Soil Science T2"
   },
   {
-    "yearZh": "2026",
-    "yearEn": "2026",
+    "yearZh": "",
+    "yearEn": "",
     "roleZh": "独立一作 · 独立通讯",
     "roleEn": "Sole first author · sole corresponding author",
-    "statusZh": "已投稿",
-    "statusEn": "Submitted",
+    "statusZh": "修改中，准备重投",
+    "statusEn": "Preparing for resubmission",
     "title": "Regional differentiation and genomic context of microbial resource-use potential along the Chilean Coastal Cordillera",
     "authors": [
       "Xiuling Wang",
@@ -46,8 +48,8 @@
     "xinruiEn": ""
   },
   {
-    "yearZh": "2026",
-    "yearEn": "2026",
+    "yearZh": "",
+    "yearEn": "",
     "roleZh": "二作",
     "roleEn": "Second author",
     "statusZh": "准备中",
@@ -154,8 +156,8 @@
   {
     "yearZh": "2019",
     "yearEn": "2019",
-    "roleZh": "一作",
-    "roleEn": "First author",
+    "roleZh": "共同一作",
+    "roleEn": "Co-first author",
     "title": "Low Temperature (15 °C) Reduces Bacterial Diversity and Prolongs the Preservation Time of Volvariella volvacea",
     "authors": [
       "Xiuling Wang",
