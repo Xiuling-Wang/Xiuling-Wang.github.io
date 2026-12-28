@@ -519,6 +519,15 @@ export default function AcademicHome({ locale }: { locale: Locale }) {
               <span className="work-number">{String(index + 2).padStart(2, "0")} · {work.methods[locale]}</span>
               <ProjectTitle id={work.id} title={work.title[locale]} />
               <p>{renderScientificText(work.summary[locale])}</p>
+              {work.id === "metagenomics" && (
+                <a className="short-film" href={isZh ? "/films/chile-soils/" : "/films/chile-soils/en.html"}>
+                  <svg width="20" height="20" aria-hidden="true" viewBox="0 0 20 20">
+                    <circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                    <path d="M7.6 5.7 14 10l-6.4 4.3z" fill="currentColor" />
+                  </svg>
+                  <span>{isZh ? "观看 90 秒研究短片" : "Watch the 90-second film"}</span>
+                </a>
+              )}
             </div>
             <ResearchIllustration illustration={work.illustration} locale={locale} />
             <div className="work-contribution">

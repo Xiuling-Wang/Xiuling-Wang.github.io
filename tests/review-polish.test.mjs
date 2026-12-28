@@ -31,6 +31,52 @@ for (const [locale, page, cv] of [["zh", "index.html", "ZH"], ["en", "en/index.h
     assert.doesNotMatch(education, /地理学学士|BSc in Geography/);
   });
 
+  test(`${locale}: the metagenomics card opens the matching 90-second research film`, async () => {
+    const zh = locale === "zh";
+    const player = zh ? "index.html" : "en.html";
+    const href = zh ? "/films/chile-soils/" : "/films/chile-soils/en.html";
+    const folder = new URL("../docs/films/chile-soils/", import.meta.url);
+    const home = await readFile(new URL(`../docs/${page}`, import.meta.url), "utf8");
+    const card = home.match(/<article[^>]*id="metagenomics".*?<\/article>/s)?.[0];
+    assert.equal(home.match(/class="short-film"/g)?.length, 1);
+    assert.ok(card?.includes(`class="short-film" href="${href}"`));
+    assert.ok(card.includes(zh ? "观看 90 秒研究短片" : "Watch the 90-second film"));
+    assert.doesNotMatch(home, /<video\b|\.mp4\b/i);
+
+    const film = await readFile(new URL(player, folder), "utf8");
+    const media = `chile-soil-${locale}.mp4`;
+    const video = film.match(/<video\b[^>]*>/)?.[0];
+    assert.ok(video);
+    assert.match(video, /preload="none"/);
+    assert.match(video, /\bcontrols\b/);
+    assert.doesNotMatch(video, /\bautoplay\b/);
+    const playerBody = film.match(/<video\b.*?<\/video>/s)?.[0];
+    const playlist = `hls/${locale}/stream.m3u8`;
+    assert.deepEqual([...playerBody.matchAll(/<source src="([^"]+)"/g)].map(m => m[1]), [playlist, media]);
+    const list = await readFile(new URL(playlist, folder), "utf8");
+    assert.match(list, /#EXT-X-PLAYLIST-TYPE:VOD/);
+    assert.match(list, /#EXT-X-ENDLIST/);
+    assert.match(list, /#EXT-X-MAP:URI="init.mp4"/);
+    const times = [...list.matchAll(/#EXTINF:([\d.]+),/g)].map(m => Number(m[1]));
+    const parts = list.split("\n").filter(line => line && !line.startsWith("#"));
+    assert.equal(parts.length, times.length);
+    assert.ok(Math.abs(times.reduce((a, b) => a + b, 0) - 90) < 0.001);
+    for (const part of ["init.mp4", ...parts]) {
+      assert.match(part, /^(init|part-\d+)\.mp4$/);
+      const bytes = await readFile(new URL(`hls/${locale}/${part}`, folder));
+      assert.ok(bytes.length > 0);
+    }
+    assert.ok(film.includes(`href="${media}" download`));
+    assert.ok(film.includes(`href="${zh ? "en.html" : "index.html"}"`));
+    assert.ok(film.includes(zh ? "旁白全文" : "Transcript"));
+    assert.doesNotMatch(film, /<script\b|file:\/\//i);
+    for (const file of [media, "film.css", "chile-soil.webp"]) {
+      const deployed = await readFile(new URL(file, folder));
+      const original = await readFile(new URL(`../public/films/chile-soils/${file}`, import.meta.url));
+      assert.ok(deployed.length > 0 && deployed.equals(original), file);
+    }
+  });
+
   test(`${locale}: localized QR and featured project links survive export`, async () => {
     const html = await readFile(new URL(`../docs/${page}`, import.meta.url), "utf8");
     const zh = locale === "zh";
