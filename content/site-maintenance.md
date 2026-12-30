@@ -4,7 +4,7 @@
 
 - The academic website is bilingual: [中文](https://xiuling-wang.pages.dev/) and [English](https://xiuling-wang.pages.dev/en/).
 - `app/` is the page source. `content/publications.json` is the shared publication record for both languages and CVs. Maintain author order, DOI and publication status from verified records.
-- `content/site-meta.json` sets the canonical site URL, page update date and current dated CV filenames. The export adds the two sitemap update dates from that file.
+- `content/site-meta.json` sets the canonical site URL, page update date and current dated CV filenames. The export dates the homepages and film pages separately. Change `filmUpdatedDate` only when the film pages or media change.
 - Keep doctoral enrollment, dissertation progress and degree status distinct. List the degree as sought until awarded. The academic site welcomes collaboration and exchange without a specific job requirement.
 - The EarthShape dates describe personal participation only (October 2019–December 2024). Keep published findings separate from ongoing manuscripts. Public research links are maintained in `content/selected-work.ts`.
 - The English CV has no portrait; the Chinese CV retains its portrait. Keep dated downloads and the undated compatibility links functional.
@@ -22,7 +22,7 @@ The test command builds and checks the static artifact under `docs/`. Do not han
 
 The static export contains no client scripts. Check the two language pages, the QR destinations and the actual PDF downloads before and after any production release. If section IDs change, update the matching language links in `AcademicHome.tsx` and the `:target` selectors in `app/globals.css`.
 
-The research film pages live in `public/films/chile-soils/`. Keep both the downloadable MP4 and its matching native HLS playlist when replacing a film. The static host returns the full MP4 on range requests. Separate segments let compatible players seek before the entire video has loaded. The following remux retains the selected audio and video streams without re-encoding. Run it from a fresh `hls/zh/` or `hls/en/` directory with the matching language code and verify the duration, stream hashes and caption timing before release.
+The research film pages live in `public/films/chile-soils/`. Both mirrors use the primary canonical URLs for search and social previews. Keep navigation on the current host. Use the film poster as a JPEG for social cards, and keep both localized descriptions, links and thumbnail details in sync with the video entries in `public/sitemap.xml`. Keep both the downloadable MP4 and its matching native HLS playlist when replacing a film. The static host returns the full MP4 on range requests. Separate segments let compatible players seek before the entire video has loaded. The following remux retains the selected audio and video streams without re-encoding. Run it from a fresh `hls/zh/` or `hls/en/` directory with the matching language code and verify the duration, stream hashes and caption timing before release.
 
 ```sh
 ffmpeg -nostdin -i ../../chile-soil-zh.mp4 -map 0:v:0 -map 0:a:0 -c copy -map_metadata -1 -map_chapters -1 \

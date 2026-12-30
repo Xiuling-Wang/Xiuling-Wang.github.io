@@ -62,6 +62,10 @@ await writeFile(new URL("404.html", outputRoot), notFoundHtml);
 await writeFile(new URL(".nojekyll", outputRoot), "");
 const sitemapUrl = new URL("sitemap.xml", outputRoot);
 const sitemap = await readFile(sitemapUrl, "utf8");
-await writeFile(sitemapUrl, sitemap.replace(/(<loc>[^<]+<\/loc>)/g, `$1\n    <lastmod>${siteMeta.updatedDate}</lastmod>`));
+const datedSitemap = sitemap.replace(/<loc>([^<]+)<\/loc>/g, (loc, url) => {
+  const date = new URL(url).pathname.startsWith("/films/") ? siteMeta.filmUpdatedDate : siteMeta.updatedDate;
+  return `${loc}\n    <lastmod>${date}</lastmod>`;
+});
+await writeFile(sitemapUrl, datedSitemap);
 
 console.log("GitHub Pages export created in docs/ for / and /en/.");

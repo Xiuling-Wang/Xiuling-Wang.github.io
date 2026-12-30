@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://xiuling-wang.pages.dev/</loc>
     <lastmod>2026-12-30</lastmod>
@@ -14,5 +15,33 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xiuling-wang.pages.dev/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://xiuling-wang.pages.dev/en/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://xiuling-wang.pages.dev/" />
+  </url>
+  <url>
+    <loc>https://xiuling-wang.pages.dev/films/chile-soils/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xiuling-wang.pages.dev/films/chile-soils/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://xiuling-wang.pages.dev/films/chile-soils/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xiuling-wang.pages.dev/films/chile-soils/" />
+    <video:video>
+      <video:thumbnail_loc>https://xiuling-wang.pages.dev/films/chile-soils/chile-soil.jpg</video:thumbnail_loc>
+      <video:title>从荒漠到森林，再到土壤深处 · Xiuling Wang</video:title>
+      <video:description>从智利的荒漠到森林，土壤微生物的功能潜力如何变化？在森林土壤深处，哪些微生物携带摄磷和储磷基因？</video:description>
+      <video:content_loc>https://xiuling-wang.pages.dev/films/chile-soils/chile-soil-zh.mp4</video:content_loc>
+      <video:duration>90</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://xiuling-wang.pages.dev/films/chile-soils/en</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://xiuling-wang.pages.dev/films/chile-soils/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://xiuling-wang.pages.dev/films/chile-soils/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://xiuling-wang.pages.dev/films/chile-soils/" />
+    <video:video>
+      <video:thumbnail_loc>https://xiuling-wang.pages.dev/films/chile-soils/chile-soil.jpg</video:thumbnail_loc>
+      <video:title>From desert to forest and into the subsoil · Xiuling Wang</video:title>
+      <video:description>How does microbial functional potential vary from desert to forest in Chile? Which microbes carry genes for phosphate uptake and storage deep in forest soils?</video:description>
+      <video:content_loc>https://xiuling-wang.pages.dev/films/chile-soils/chile-soil-en.mp4</video:content_loc>
+      <video:duration>90</video:duration>
+    </video:video>
   </url>
 </urlset>
